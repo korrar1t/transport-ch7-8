@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transport Phenomena Lab — บทที่ 7 & 8: Laminar Flow & Shear Stress</title>
+  <meta name="description" content="แบบจำลองเชิงโต้ตอบและสรุปสูตรวิชา Transport Phenomena บทที่ 7–8 (Shear Stress & Differential Fluid Element in Laminar Flow)" />
+
+  <!-- Fonts: IBM Plex Sans Thai + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #161f33;
+      --card-soft: #0f172a;
+      --border: #26334d;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --v-color: #38bdf8;
+      --tau-color: #fbbf24;
+      --probe-color: #34d399;
+      --normal-color: #c084fc;
+      --force-color: #f87171;
+      --wall-fill: rgba(148, 163, 184, 0.20);
+      --wall-stroke: #94a3b8;
+      --fluid-tint: rgba(56, 189, 248, 0.08);
+      --elem-fill: rgba(52, 211, 153, 0.17);
+      --badge-bg: rgba(56, 189, 248, 0.14);
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.38);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #0f172a;
+      --v-color: #2563eb;
+      --tau-color: #d97706;
+      --probe-color: #059669;
+      --normal-color: #7c3aed;
+      --force-color: #dc2626;
+      --wall-fill: rgba(100, 116, 139, 0.20);
+      --wall-stroke: #475569;
+      --fluid-tint: rgba(37, 99, 235, 0.06);
+      --elem-fill: rgba(5, 150, 105, 0.15);
+      --badge-bg: rgba(2, 132, 199, 0.10);
+      --warn-bg: rgba(217, 119, 6, 0.08);
+      --warn-border: rgba(217, 119, 6, 0.30);
+      --ok-bg: rgba(5, 150, 105, 0.09);
+      --ok-border: rgba(5, 150, 105, 0.30);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      margin: 0;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .subpanel {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+    }
+
+    .tab-scroll::-webkit-scrollbar { height: 5px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+      margin: 0.5rem 0 !important;
+    }
+
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chev {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 backdrop-blur-md border-b" style="background: color-mix(in srgb, var(--bg) 88%, transparent); border-color: var(--border);">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <a href="#top" class="flex items-center gap-2.5 no-underline">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-mono-code font-bold text-sm" style="background: var(--primary); color: var(--primary-fg);">
+          &tau;
+        </span>
+        <div>
+          <div class="text-sm sm:text-base font-bold leading-tight" style="color: var(--fg);">Transport Phenomena Lab</div>
+          <div class="text-[11px]" style="color: var(--muted);">บทที่ 7 &amp; 8 • Laminar Flow &amp; Shear Stress</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-xs font-medium">
+        <a href="#simulator" class="px-3 py-1.5 rounded-md hover:opacity-80 transition" style="color: var(--fg);">Simulator 5 ระบบ</a>
+        <a href="#ch7-notes" class="px-3 py-1.5 rounded-md hover:opacity-80 transition" style="color: var(--muted);">บทที่ 7 &amp; ตัวห้อย &tau;<sub>ij</sub></a>
+        <a href="#ch8-notes" class="px-3 py-1.5 rounded-md hover:opacity-80 transition" style="color: var(--muted);">สรุปสูตรบทที่ 8</a>
+        <a href="#boundary-conditions" class="px-3 py-1.5 rounded-md hover:opacity-80 transition" style="color: var(--muted);">Boundary Conditions</a>
+        <a href="#worked-examples" class="px-3 py-1.5 rounded-md hover:opacity-80 transition" style="color: var(--muted);">โจทย์สำคัญ &amp; เฉลย</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-theme" title="สลับโหมดมืด/สว่าง (เหมาะสำหรับฉายโปรเจกเตอร์)" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition hover:opacity-90 cursor-pointer" style="background: var(--secondary); color: var(--secondary-fg); border-color: var(--border);">
+          ☀️ โหมดสว่าง
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 py-5 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: INTERACTIVE SIMULATOR                                      -->
+    <!-- ===================================================================== -->
+    <section id="simulator" class="scroll-mt-20 space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-1.5" style="background: var(--badge-bg); color: var(--primary);">
+            Interactive Fluid Mechanics Lab
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold leading-snug">
+            แบบจำลองการไหลแบบราบเรียบและความเค้นเฉือน (Laminar Flow &amp; Shear Stress)
+          </h1>
+          <p class="text-xs sm:text-sm mt-1" style="color: var(--muted);">
+            เลือกดูได้ครบทั้ง <strong>5 รูปทรง</strong> • ลากเส้นสีเขียว (Probe) บนกราฟเพื่อดูทิศความเร็ว ความชัน การบิดเบี้ยวของก้อนของไหล และวิธีอ่านตัวห้อย $\tau_{ij}$ แบบเห็นภาพจริง
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-play" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition hover:opacity-90 cursor-pointer" style="background: var(--secondary); color: var(--secondary-fg); border-color: var(--border);">
+            ⏸ หยุดชั่วคราว
+          </button>
+          <button id="btn-particles" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition hover:opacity-90 cursor-pointer" style="background: var(--secondary); color: var(--secondary-fg); border-color: var(--border);">
+            เม็ดสี: เปิด
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Geometry Mode Tabs -->
+      <div id="tabs" class="tab-scroll flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button data-mode="pipe" class="mode-tab shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          1. ท่อกลม (8.1)
+        </button>
+        <button data-mode="cylinder" class="mode-tab shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          2. ทรงกระบอกหมุน (Ch 7 ข้อ 4)
+        </button>
+        <button data-mode="plates" class="mode-tab shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          3. แผ่นขนานนิ่ง (Ch 8 ข้อ 4)
+        </button>
+        <button data-mode="couette" class="mode-tab shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          4. แผ่นบนขยับ Couette (Ch 8 ข้อ 5)
+        </button>
+        <button data-mode="inclined" class="mode-tab shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          5. ฟิล์มไหลลงพื้นเอียง (8.2)
+        </button>
+      </div>
+
+      <!-- Simulator Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Flow & Profile Canvas + Controls -->
+        <div class="lg:col-span-7 panel rounded-2xl p-4 flex flex-col gap-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="mode-title" class="text-sm sm:text-base font-semibold"></h2>
+              <p id="mode-subtitle" class="text-xs mt-0.5" style="color: var(--muted);"></p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full" id="legend-v"></span>
+                <span>ความเร็ว v</span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full" id="legend-tau"></span>
+                <span>ความเค้นเฉือน &tau;</span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full" id="legend-probe"></span>
+                <span>จุดวัด (ลากได้)</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="main-canvas-wrap" class="w-full subpanel rounded-xl overflow-hidden relative" style="height: 335px;">
+            <canvas id="main-canvas" class="w-full h-full cursor-ns-resize"></canvas>
+          </div>
+
+          <div id="presets-row" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+          <!-- Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 pt-2.5 border-t text-xs" style="border-color: var(--border);">
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-probe" class="font-semibold">
+                  ตำแหน่งจุดวัด (Probe): <span id="probe-axis-label" class="font-mono-code font-normal" style="color: var(--primary);"></span>
+                </label>
+                <span id="val-probe" class="font-mono-code tabular-nums font-semibold"></span>
+              </div>
+              <input id="slider-probe" type="range" min="0" max="100" value="50" class="w-full cursor-pointer" />
+            </div>
+
+            <div id="param1-wrap" class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label id="label-param1" for="slider-param1" style="color: var(--muted);"></label>
+                <span id="val-param1" class="font-mono-code tabular-nums font-medium"></span>
+              </div>
+              <input id="slider-param1" type="range" class="w-full cursor-pointer" />
+            </div>
+
+            <div id="param2-wrap" class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label id="label-param2" for="slider-param2" style="color: var(--muted);"></label>
+                <span id="val-param2" class="font-mono-code tabular-nums font-medium"></span>
+              </div>
+              <input id="slider-param2" type="range" class="w-full cursor-pointer" />
+            </div>
+
+            <div id="param3-wrap" class="sm:col-span-2 flex flex-col gap-1 hidden">
+              <div class="flex items-center justify-between">
+                <label id="label-param3" for="slider-param3" style="color: var(--muted);"></label>
+                <span id="val-param3" class="font-mono-code tabular-nums font-medium"></span>
+              </div>
+              <input id="slider-param3" type="range" class="w-full cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Zoomed Fluid Element & Subscript Decoder -->
+        <div class="lg:col-span-5 panel rounded-2xl p-4 flex flex-col gap-3 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold">
+                ซูมก้อนของไหล &amp; แกะรหัสตัวห้อย <span id="tau-symbol-hdr" class="font-mono-code" style="color: var(--primary);"></span>
+              </h2>
+              <p class="text-xs mt-0.5" style="color: var(--muted);">
+                ดูชัดๆ ว่าหน้าไหนคือ "ตัวห้อยแรก" (ตั้งฉาก 90°) และแรงชี้ทางไหนคือ "ตัวห้อยสอง"
+              </p>
+            </div>
+            <span id="zero-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0" style="background: var(--probe-color); color: #052e16;">
+              &tau; = 0!
+            </span>
+          </div>
+
+          <div id="zoom-canvas-wrap" class="w-full subpanel rounded-xl overflow-hidden" style="height: 245px;">
+            <canvas id="zoom-canvas" class="w-full h-full"></canvas>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="subpanel rounded-lg p-2.5">
+              <div style="color: var(--muted);">ความเร็ว</div>
+              <div id="read-v" class="font-mono-code font-bold text-sm tabular-nums mt-0.5"></div>
+            </div>
+            <div class="subpanel rounded-lg p-2.5">
+              <div id="read-grad-lbl" style="color: var(--muted);">ความชัน</div>
+              <div id="read-grad" class="font-mono-code font-bold text-sm tabular-nums mt-0.5"></div>
+            </div>
+            <div class="subpanel rounded-lg p-2.5">
+              <div id="read-tau-lbl" style="color: var(--muted);">ความเค้นเฉือน</div>
+              <div id="read-tau" class="font-mono-code font-bold text-sm tabular-nums mt-0.5"></div>
+            </div>
+          </div>
+
+          <div class="subpanel rounded-xl p-3 space-y-1.5 text-xs flex-1">
+            <div class="font-semibold flex items-center gap-1.5">
+              <span>วิธีอ่านตัวห้อย</span>
+              <span id="decode-sym" class="font-mono-code px-1.5 py-0.5 rounded" style="background: var(--secondary); color: var(--secondary-fg);"></span>
+              <span>ไม่ให้สับสนอีก:</span>
+            </div>
+            <div id="decode-first" class="leading-relaxed"></div>
+            <div id="decode-second" class="leading-relaxed"></div>
+            <div id="decode-insight" class="pt-2 mt-1.5 border-t leading-relaxed" style="border-color: var(--border); color: var(--muted);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Mode Formula Strip -->
+      <div class="panel rounded-2xl p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="space-y-1">
+          <div class="font-semibold" style="color: var(--muted);">1. สมการสมดุลแรง (Shell Balance)</div>
+          <div id="eq-de" class="font-mono-code subpanel rounded-lg px-3 py-2"></div>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold" style="color: var(--muted);">2. เงื่อนไขขอบเขต (Boundary Conditions)</div>
+          <div id="eq-bc" class="font-mono-code subpanel rounded-lg px-3 py-2"></div>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold" style="color: var(--muted);">3. โปรไฟล์ความเร็วที่ได้</div>
+          <div id="eq-vel" class="font-mono-code subpanel rounded-lg px-3 py-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: CHAPTER 7 ESSENTIAL RECAP & SUBSCRIPT GUIDE                -->
+    <!-- ===================================================================== -->
+    <section id="ch7-notes" class="scroll-mt-20 space-y-4">
+      <div class="border-b pb-2" style="border-color: var(--border);">
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--primary);">Chapter 7 Foundation</span>
+        <h2 class="text-xl font-bold mt-0.5">สรุปแก่นบทที่ 7: ความเค้นเฉือน กฎความหนืด และการอ่านตัวห้อย $\tau_{ij}$</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Newton's Law & Units -->
+        <div class="panel rounded-2xl p-5 space-y-3 text-sm">
+          <h3 class="text-base font-bold">7.1 กฎความหนืดของนิวตัน &amp; ผลของอุณหภูมิ</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">
+            ของไหลต่างจากของแข็งตรงที่เมื่อได้รับแรงเฉือน ของไหลจะ <strong>เสียรูปต่อเนื่องตามเวลา</strong> ความเค้นเฉือนจึงแปรผันตรงกับ <em>อัตราการเสียรูปเฉือน</em> ($-\frac{d\delta}{dt} = \frac{dv}{dy}$):
+          </p>
+          <div class="subpanel rounded-xl px-4 py-2 text-center">
+            $$\tau = \mu \frac{dv}{dy} \qquad \text{และ} \qquad \nu \equiv \frac{\mu}{\rho}$$
+          </div>
+          <ul class="text-xs space-y-1.5 leading-relaxed">
+            <li><strong>Dynamic Viscosity ($\mu$):</strong> มิติ $\frac{M}{Lt} = \frac{Ft}{L^2}$ • หน่วย SI: $\text{Pa}\cdot\text{s} = \text{kg/(m}\cdot\text{s)}$ ($1\text{ cP} = 10^{-3}\text{ Pa}\cdot\text{s}$)</li>
+            <li><strong>Kinematic Viscosity ($\nu$):</strong> มิติ $\frac{L^2}{t}$ • หน่วย SI: $\text{m}^2/\text{s}$ (Momentum Diffusivity)</li>
+          </ul>
+          <div class="rounded-xl p-3 text-xs space-y-1" style="background: var(--warn-bg); border: 1px solid var(--warn-border);">
+            <div class="font-bold">⚠️ ผลของอุณหภูมิ ($T\uparrow$) — ของเหลวกับแก๊สตรงข้ามกัน!</div>
+            <div>• <strong>ของเหลว (Liquids):</strong> $T\uparrow \implies \mu\downarrow$ (แรงยึดเหนี่ยวระหว่างโมเลกุลลดลง ไหลคล่องขึ้น)</div>
+            <div>• <strong>แก๊ส (Gases):</strong> $T\uparrow \implies \mu\uparrow$ (โมเลกุลวิ่งเร็วและชนแลกเปลี่ยนโมเมนตัมถี่ขึ้น)</div>
+          </div>
+        </div>
+
+        <!-- Subscript & Stokes 3D -->
+        <div class="panel rounded-2xl p-5 space-y-3 text-sm">
+          <h3 class="text-base font-bold">7.4 วิธีอ่านตัวห้อย $\tau_{ij}$ และ Stokes's Viscosity Relation</h3>
+          <div class="rounded-xl p-3 text-xs space-y-1" style="background: var(--ok-bg); border: 1px solid var(--ok-border);">
+            <div class="font-bold">เคล็ดลับอ่าน $\tau_{ij}$ ไม่ให้สับสน:</div>
+            <div>• <strong>ตัวห้อยแรก ($i$):</strong> แกนที่ <strong>"ตั้งฉาก (Normal)"</strong> กับหน้าตัดที่แรงกระทำ (เช่น $\tau_{yx}$ กระทำบนหน้าบน/ล่างแนวนอนซึ่งตั้งฉากกับแกน $y$)</div>
+            <div>• <strong>ตัวห้อยสอง ($j$):</strong> <strong>ทิศทางของแรงเฉือน</strong> ที่ลากขนานไปตามหน้านั้น (เช่น ชี้ไปตามแกน $x$)</div>
+            <div>• สมบัติสมมาตรเสมอ: $\tau_{xy} = \tau_{yx},\; \tau_{yz} = \tau_{zy},\; \tau_{zx} = \tau_{xz}$</div>
+          </div>
+          <div class="subpanel rounded-xl px-3 py-2 text-xs overflow-x-auto">
+            <div class="font-semibold mb-1" style="color: var(--muted);">พิกัดฉาก (Cartesian) — Stokes's Relation:</div>
+            $$\tau_{xy} = \tau_{yx} = \mu\left(\frac{\partial v_x}{\partial y} + \frac{\partial v_y}{\partial x}\right), \quad \sigma_{xx} = \mu\left(2\frac{\partial v_x}{\partial x} - \frac{2}{3}\nabla\cdot\mathbf{v}\right) - P$$
+            <div class="font-semibold mt-2 mb-1" style="color: var(--muted);">พิกัดทรงกระบอก (Cylindrical) ที่เจอบ่อย:</div>
+            $$\tau_{rz} = \mu\left(\frac{\partial v_r}{\partial z} + \frac{\partial v_z}{\partial r}\right), \quad \tau_{r\theta} = \mu\left[r\frac{\partial(v_\theta/r)}{\partial r} + \frac{1}{r}\frac{\partial v_r}{\partial \theta}\right]$$
+          </div>
+          <p class="text-xs" style="color: var(--muted);">
+            *สำหรับของไหลอัดตัวไม่ได้ (Incompressible): $\nabla\cdot\mathbf{v} = 0$ ทำให้พจน์ $-\frac{2}{3}\nabla\cdot\mathbf{v}$ หายไปทันที
+          </p>
+        </div>
+      </div>
+
+      <!-- Non-Newtonian & No-slip compact row -->
+      <div class="panel rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+        <div class="md:col-span-8 space-y-2">
+          <h3 class="text-sm font-bold">7.2 การจำแนกของไหล Non-Newtonian (จากกราฟ $\tau$ vs $dv/dy$)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div class="subpanel rounded-lg p-2.5">
+              <div class="font-semibold">Newtonian</div>
+              <div style="color: var(--muted);">เส้นตรงผ่าน (0,0) ความหนืดคงที่ เช่น น้ำ, อากาศ</div>
+            </div>
+            <div class="subpanel rounded-lg p-2.5">
+              <div class="font-semibold">Pseudoplastic (Shear-thinning)</div>
+              <div style="color: var(--muted);">โค้งคว่ำ ยิ่งเฉือนเร็วยิ่งใส เช่น สีทาบ้าน, เลือด, พอลิเมอร์</div>
+            </div>
+            <div class="subpanel rounded-lg p-2.5">
+              <div class="font-semibold">Dilatant (Shear-thickening)</div>
+              <div style="color: var(--muted);">โค้งหงาย ยิ่งเฉือนเร็วยิ่งหนืด เช่น แป้งข้าวโพดผสมน้ำ</div>
+            </div>
+            <div class="subpanel rounded-lg p-2.5">
+              <div class="font-semibold">Ideal / Bingham Plastic</div>
+              <div style="color: var(--muted);">ต้องเกิน Yield stress $\tau_0$ แล้วไหลเป็นเส้นตรง เช่น ยาสีฟัน, มายองเนส</div>
+            </div>
+            <div class="subpanel rounded-lg p-2.5 sm:col-span-2">
+              <div class="font-semibold">Real Plastic</div>
+              <div style="color: var(--muted);">ต้องเกิน Yield stress $\tau_0$ ก่อน แล้วโค้งคว่ำ (ใสขึ้นเมื่อเฉือนแรง) เช่น ซอสมะเขือเทศ</div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-4 space-y-2">
+          <h3 class="text-sm font-bold">No-Slip vs Inviscid Flow</h3>
+          <div class="subpanel rounded-lg p-3 space-y-2 h-[calc(100%-28px)]">
+            <div>
+              <span class="font-semibold" style="color: var(--probe-color);">Viscous Flow (ของไหลจริง):</span>
+              <span style="color: var(--muted);">ใช้ <strong>No-Slip Condition</strong> — ของไหลติดหนึบกับผนัง ความเร็วเท่ากับผนังทั้งแนวตั้งฉากและแนวขนาน ($v_n = 0,\; v_t = v_{\text{wall}}$)</span>
+            </div>
+            <div class="pt-2 border-t" style="border-color: var(--border);">
+              <span class="font-semibold" style="color: var(--tau-color);">Inviscid Flow ($\mu \approx 0$):</span>
+              <span style="color: var(--muted);">ละเลยความหนืด ยอมให้ไถลขนานผนังได้ แต่ทะลุผนังไม่ได้ จึงเหลือแค่ $v_n = 0$ เท่านั้น</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: COMPLETE CHAPTER 8 SUMMARY & FORMULAS                      -->
+    <!-- ===================================================================== -->
+    <section id="ch8-notes" class="scroll-mt-20 space-y-5">
+      <div class="border-b pb-2" style="border-color: var(--border);">
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--primary);">Chapter 8 Complete Study Guide</span>
+        <h2 class="text-xl font-bold mt-0.5">สรุปเนื้อหาและสูตรบทที่ 8 ครบจบ: Analysis of a Differential Fluid Element</h2>
+      </div>
+
+      <!-- Universal 5-Step Recipe -->
+      <div class="panel rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold">สูตรสำเร็จ 5 ขั้นตอนของ Shell Momentum Balance (ใช้ได้กับทุกข้อในบทที่ 8!)</h3>
+          <span class="text-xs font-mono-code px-2.5 py-1 rounded-md" style="background: var(--badge-bg); color: var(--primary);">
+            เริ่มจากสมการแม่บทที่ 5 เสมอ
+          </span>
+        </div>
+        <div class="subpanel rounded-xl px-4 py-2 text-center text-sm">
+          $$\sum F_x = \underbrace{\iint_{\text{c.s.}} \rho v_x (\mathbf{v}\cdot\mathbf{n})\,dA}_{= \, 0 \text{ (Fully Developed)}} + \underbrace{\frac{\partial}{\partial t}\iiint_{\text{c.v.}} \rho v_x\,dV}_{= \, 0 \text{ (Steady State)}} \implies \mathbf{\sum F_x = 0}$$
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+          <div class="subpanel rounded-xl p-3">
+            <div class="font-bold mb-1" style="color: var(--primary);">ขั้น 1: วาดเปลือกบาง</div>
+            <div style="color: var(--muted);">เลือกก้อนของไหลตามรูปทรง (วงแหวน $\Delta r\Delta x$ สำหรับท่อ หรือสี่เหลี่ยม $\Delta x\Delta y$ สำหรับแผ่นเรียบ)</div>
+          </div>
+          <div class="subpanel rounded-xl p-3">
+            <div class="font-bold mb-1" style="color: var(--primary);">ขั้น 2: ตั้ง $\sum F_x = 0$</div>
+            <div style="color: var(--muted);">รวมแรงดัน ($P$) + แรงเฉือน ($\tau$) + แรงโน้มถ่วง ($\rho g\sin\theta$ ถ้าเอียง/ตั้ง)</div>
+          </div>
+          <div class="subpanel rounded-xl p-3">
+            <div class="font-bold mb-1" style="color: var(--primary);">ขั้น 3: Take Limit</div>
+            <div style="color: var(--muted);">หารด้วยปริมาตรแล้วให้ $\Delta \to 0$ จะได้สมการเชิงอนุพันธ์ของ $\tau$</div>
+          </div>
+          <div class="subpanel rounded-xl p-3">
+            <div class="font-bold mb-1" style="color: var(--primary);">ขั้น 4: อินทิเกรตหา $\tau$</div>
+            <div style="color: var(--muted);">อินทิเกรตรอบที่ 1 + ใส่ BC1 (สมมาตร / ผิวอิสระ) ได้การกระจาย $\tau$</div>
+          </div>
+          <div class="subpanel rounded-xl p-3">
+            <div class="font-bold mb-1" style="color: var(--primary);">ขั้น 5: อินทิเกรตหา $v$</div>
+            <div style="color: var(--muted);">แทน $\tau = \mu \frac{dv}{dr}$ หรือ $\mu \frac{dv}{dy}$ อินทิเกรตรอบที่ 2 + ใส่ No-slip ได้โปรไฟล์ $v$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8.1 Circular Pipe & 8.2 Inclined Plane -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 8.1 Pipe -->
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold">8.1 การไหลเต็มรูปในท่อกลมแนวนอน (Circular Pipe)</h3>
+            <button onclick="jumpToSim('pipe', 50)" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer hover:opacity-90" style="background: var(--badge-bg); color: var(--primary);">
+              ดูใน Simulator ↑
+            </button>
+          </div>
+          <p class="text-xs" style="color: var(--muted);">
+            ตัวขับเคลื่อน: <strong>ความดันลดตามความยาวท่อ</strong> ($\frac{dP}{dx} < 0$, ดังนั้น $-\frac{dP}{dx} = \frac{\Delta P}{L} > 0$)
+          </p>
+
+          <div class="subpanel rounded-xl p-3.5 space-y-2 text-xs">
+            <div><strong>1) สมการอนุพันธ์สมดุลแรง:</strong>
+              $$-r\frac{dP}{dx} + \frac{d}{dr}(r\tau_{rx}) = 0$$
+            </div>
+            <div><strong>2) การกระจายความเค้นเฉือน</strong> (ใช้ BC1: ที่ $r=0$, $\tau_{rx}$ ไม่เป็น $\infty \implies C_1 = 0$):
+              $$\tau_{rx} = \left(\frac{dP}{dx}\right)\frac{r}{2} \qquad \text{(เส้นตรง: } 0 \text{ ที่กลางท่อ, สูงสุดที่ผนัง)}$$
+            </div>
+            <div><strong>3) โปรไฟล์ความเร็วพาราโบลา</strong> (ใช้ BC2: ที่ $r=R$, $v_x = 0$):
+              $$v_x(r) = -\left(\frac{dP}{dx}\right)\frac{R^2}{4\mu}\left[1 - \left(\frac{r}{R}\right)^2\right] = v_{\max}\left[1 - \left(\frac{r}{R}\right)^2\right]$$
+            </div>
+            <div><strong>4) ความเร็วสูงสุด และความเร็วเฉลี่ย:</strong>
+              $$v_{\max} = -\left(\frac{dP}{dx}\right)\frac{R^2}{4\mu}, \qquad v_{\text{avg}} = \frac{v_{\max}}{2} = -\left(\frac{dP}{dx}\right)\frac{R^2}{8\mu}$$
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3.5 space-y-2 text-xs" style="background: var(--badge-bg); border: 1px solid var(--border);">
+            <div class="font-bold text-sm" style="color: var(--primary);">★ สมการ Hagen–Poiseuille (ออกสอบบ่อยที่สุด!)</div>
+            $$-\frac{dP}{dx} = \frac{\Delta P}{L} = \frac{8\mu v_{\text{avg}}}{R^2} = \frac{32\mu v_{\text{avg}}}{D^2}$$
+            $$Q = v_{\text{avg}}\left(\frac{\pi D^2}{4}\right) = \frac{\pi R^4 \Delta P}{8\mu L} = \frac{\pi D^4 \Delta P}{128\mu L}$$
+            <div style="color: var(--muted);">
+              <strong>ท่อแนวตั้ง:</strong> แทน $\Delta P$ ด้วยความดันขับเคลื่อนรวม $\Delta P_{\text{eff}} = (P_1 - P_2) + \rho g L = \rho g H$ • และจำไว้ว่า $Q \propto D^4$ (ขยายท่อ 2 เท่า ไหลเพิ่ม 16 เท่า!)
+            </div>
+          </div>
+
+          <div class="subpanel rounded-xl p-3 text-xs space-y-1">
+            <div class="font-semibold">เงื่อนไข 6 ข้อของ Hagen–Poiseuille (มักออกข้อเขียน):</div>
+            <div class="grid grid-cols-2 gap-1" style="color: var(--muted);">
+              <div>1. ของไหลเป็น <strong>Newtonian</strong></div>
+              <div>2. เป็น <strong>Continuum</strong></div>
+              <div>3. การไหลแบบ <strong>Laminar</strong></div>
+              <div>4. คงตัว (<strong>Steady</strong>)</div>
+              <div>5. ไหลเต็มรูป (<strong>Fully developed</strong>)</div>
+              <div>6. อัดตัวไม่ได้ (<strong>Incompressible</strong>)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8.2 Inclined Plane + Parallel Plates -->
+        <div class="space-y-4">
+          <div class="panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">8.2 ฟิล์มของไหลไหลลงพื้นเอียง (Inclined Plane)</h3>
+              <button onclick="jumpToSim('inclined', 100)" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer hover:opacity-90" style="background: var(--badge-bg); color: var(--primary);">
+                ดูใน Simulator ↑
+              </button>
+            </div>
+            <p class="text-xs" style="color: var(--muted);">
+              ตัวขับเคลื่อน: <strong>แรงโน้มถ่วง $\rho g \sin\theta$</strong> • ผิวบนเปิดสู่อากาศจึงไม่มีผลต่างความดัน ($\frac{dP}{dx} = 0$)
+            </p>
+            <div class="subpanel rounded-xl p-3.5 space-y-2 text-xs">
+              <div><strong>1) สมการอนุพันธ์สมดุลแรง:</strong>
+                $$\frac{d\tau_{yx}}{dy} + \rho g\sin\theta = 0$$
+              </div>
+              <div><strong>2) ความเค้นเฉือน</strong> (BC1: ผิวอิสระ $y = L \implies \tau_{yx} = 0$):
+                $$\tau_{yx} = \rho g L\sin\theta\left(1 - \frac{y}{L}\right)$$
+              </div>
+              <div><strong>3) โปรไฟล์ความเร็วครึ่งพาราโบลา</strong> (BC2: ผนัง $y = 0 \implies v_x = 0$):
+                $$v_x(y) = \frac{\rho g L^2\sin\theta}{\mu}\left[\frac{y}{L} - \frac{1}{2}\left(\frac{y}{L}\right)^2\right]$$
+              </div>
+              <div><strong>4) ความเร็วสูงสุด, เฉลี่ย และอัตราไหล (ความกว้าง $W$):</strong>
+                $$v_{\max} = \frac{\rho g L^2\sin\theta}{2\mu}, \quad v_{\text{avg}} = \frac{2}{3}v_{\max} = \frac{\rho g L^2\sin\theta}{3\mu}, \quad Q = \frac{W\rho g L^3\sin\theta}{3\mu}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- 8.3 Parallel Plates (Q4 & Q5) -->
+          <div class="panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">8.3 การไหลระหว่างแผ่นเรียบขนาน (ข้อ 4 &amp; ข้อ 5)</h3>
+              <div class="flex gap-1.5">
+                <button onclick="jumpToSim('plates', 50)" class="px-2 py-1 rounded-md text-xs font-medium cursor-pointer hover:opacity-90" style="background: var(--badge-bg); color: var(--primary);">
+                  ข้อ 4 ↑
+                </button>
+                <button onclick="jumpToSim('couette', 0, true)" class="px-2 py-1 rounded-md text-xs font-medium cursor-pointer hover:opacity-90" style="background: var(--badge-bg); color: var(--primary);">
+                  ข้อ 5 ↑
+                </button>
+              </div>
+            </div>
+            <div class="subpanel rounded-xl p-3.5 space-y-2 text-xs">
+              <div><strong>สมการอนุพันธ์ตั้งต้น (ใช้ร่วมกันทั้งข้อ 4 และข้อ 5):</strong>
+                $$\frac{d\tau_{yx}}{dy} = \frac{dP}{dx} \implies \tau_{yx} = \left(\frac{dP}{dx}\right)y + C_1$$
+              </div>
+              <div><strong>กรณี A — แผ่นบน-ล่างอยู่นิ่งทั้งคู่ ห่างกัน $2h$ (วาง $y=0$ ตรงกลาง):</strong>
+                $$v_x(y) = -\left(\frac{dP}{dx}\right)\frac{h^2}{2\mu}\left[1 - \left(\frac{y}{h}\right)^2\right], \qquad v_{\text{avg}} = \frac{2}{3}v_{\max}$$
+              </div>
+              <div><strong>กรณี B — แผ่นล่างนิ่ง ($y=0$), แผ่นบนวิ่งด้วย $v_0$ ($y=h$):</strong>
+                $$v_x(y) = v_0\frac{y}{h} + \frac{1}{2\mu}\left(\frac{dP}{dx}\right)(y^2 - hy)$$
+                <div style="color: var(--muted);">เงื่อนไขที่ทำให้ความเค้นเฉือนที่แผ่นล่างเป็นศูนย์ ($\tau_{yx}\big|_{y=0}=0$): $\dfrac{dP}{dx} = +\dfrac{2\mu v_0}{h^2}$</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="panel rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-bold">ตารางเปรียบเทียบสรุปหน้าเดียวจบ (อ่านทวนก่อนเข้าห้องสอบ)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b text-left" style="border-color: var(--border); color: var(--muted);">
+                <th class="py-2 pr-3">หัวข้อเปรียบเทียบ</th>
+                <th class="py-2 px-3">ท่อกลม (8.1)</th>
+                <th class="py-2 px-3">แผ่นขนานนิ่งห่าง $2h$ (ข้อ 4)</th>
+                <th class="py-2 pl-3">ฟิล์มไหลลงพื้นเอียง (8.2)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color: var(--border);">
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">ตัวขับเคลื่อนหลัก</td>
+                <td class="py-2.5 px-3">ความดันลด ($-\frac{dP}{dx}$)</td>
+                <td class="py-2.5 px-3">ความดันลด ($-\frac{dP}{dx}$)</td>
+                <td class="py-2.5 pl-3">แรงโน้มถ่วง ($\rho g\sin\theta$)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">สมการอนุพันธ์ $\tau$</td>
+                <td class="py-2.5 px-3">$\dfrac{d}{dr}(r\tau_{rx}) = r\dfrac{dP}{dx}$</td>
+                <td class="py-2.5 px-3">$\dfrac{d\tau_{yx}}{dy} = \dfrac{dP}{dx}$</td>
+                <td class="py-2.5 pl-3">$\dfrac{d\tau_{yx}}{dy} = -\rho g\sin\theta$</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">จุดที่ $\tau = 0$ และ $v = v_{\max}$</td>
+                <td class="py-2.5 px-3">ศูนย์กลางท่อ ($r = 0$)</td>
+                <td class="py-2.5 px-3">กึ่งกลางแผ่น ($y = 0$)</td>
+                <td class="py-2.5 pl-3">ผิวอิสระด้านบน ($y = L$)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">จุดที่ $v = 0$ (No-slip)</td>
+                <td class="py-2.5 px-3">ผนังท่อ ($r = R$)</td>
+                <td class="py-2.5 px-3">แผ่นบนและล่าง ($y = \pm h$)</td>
+                <td class="py-2.5 pl-3">ผนังพื้นเอียง ($y = 0$)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">สูตร $v_{\max}$</td>
+                <td class="py-2.5 px-3">$-\left(\dfrac{dP}{dx}\right)\dfrac{R^2}{4\mu}$</td>
+                <td class="py-2.5 px-3">$-\left(\dfrac{dP}{dx}\right)\dfrac{h^2}{2\mu}$</td>
+                <td class="py-2.5 pl-3">$\dfrac{\rho g L^2\sin\theta}{2\mu}$</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">อัตราส่วน $v_{\text{avg}} / v_{\max}$</td>
+                <td class="py-2.5 px-3 font-bold" style="color: var(--primary);">$\dfrac{1}{2}$</td>
+                <td class="py-2.5 px-3 font-bold" style="color: var(--primary);">$\dfrac{2}{3}$</td>
+                <td class="py-2.5 pl-3 font-bold" style="color: var(--primary);">$\dfrac{2}{3}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4 Golden Boundary Conditions -->
+      <div id="boundary-conditions" class="scroll-mt-20 panel rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-bold">4 Boundary Conditions ทองคำ (ใช้หา $C_1, C_2$ ได้ทุกโจทย์ในบท 8–9)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="subpanel rounded-xl p-3.5 space-y-1.5">
+            <div class="font-bold" style="color: var(--primary);">1. ผนังแข็ง (Solid Wall)</div>
+            <div class="font-mono-code font-semibold">$v = v_{\text{wall}}$</div>
+            <div style="color: var(--muted);">กฎ No-slip: ถ้าผนังนิ่ง $v = 0$, ถ้าผนังเคลื่อนที่ความเร็วของไหลติดผนังเท่ากับผนัง</div>
+          </div>
+          <div class="subpanel rounded-xl p-3.5 space-y-1.5">
+            <div class="font-bold" style="color: var(--probe-color);">2. กึ่งกลาง / แกนสมมาตร</div>
+            <div class="font-mono-code font-semibold">$\tau = 0 \;\; (\text{หรือ } \frac{dv}{dr} = 0)$</div>
+            <div style="color: var(--muted);">ที่จุดยอดโค้งความชันเป็น 0 และในท่อกลมต้องให้ $C_1 = 0$ เพื่อไม่ให้ $\tau \to \infty$</div>
+          </div>
+          <div class="subpanel rounded-xl p-3.5 space-y-1.5">
+            <div class="font-bold" style="color: var(--tau-color);">3. ผิวอิสระสัมผัสอากาศ</div>
+            <div class="font-mono-code font-semibold">$\tau_{\text{surface}} = 0$</div>
+            <div style="color: var(--muted);">เพราะ $\mu_{\text{gas}} \ll \mu_{\text{liquid}}$ อากาศแทบไม่สร้างแรงเฉือนต้านผิวของเหลว</div>
+          </div>
+          <div class="subpanel rounded-xl p-3.5 space-y-1.5">
+            <div class="font-bold" style="color: var(--normal-color);">4. รอยต่อของไหล 2 ชั้นไม่ผสมกัน</div>
+            <div class="font-mono-code font-semibold">$v_1 = v_2 \;\text{ และ }\; \tau_1 = \tau_2$</div>
+            <div style="color: var(--muted);">ไม่ฉีกขาดออกจากกัน (ความเร็วเท่ากัน) และ Action = Reaction ($\mu_1 \frac{dv_1}{dy} = \mu_2 \frac{dv_2}{dy}$)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: WORKED EXAMPLES LINKED TO SIMULATOR                        -->
+    <!-- ===================================================================== -->
+    <section id="worked-examples" class="scroll-mt-20 space-y-3">
+      <div class="border-b pb-2" style="border-color: var(--border);">
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--primary);">Key Problems &amp; Walkthroughs</span>
+        <h2 class="text-xl font-bold mt-0.5">รวมแนวโจทย์สำคัญบทที่ 8 (กดดูวิธีทำทีละขั้น)</h2>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <!-- Example 1 -->
+        <details class="panel rounded-xl p-4 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer font-semibold text-sm">
+            <span>ข้อ 1 (Welty 8.2): ท่อน้ำมันยาว 40 km เสริมท่อขนานช่วง 18 km สุดท้าย — หาอัตราการไหลใหม่</span>
+            <span class="chev transition-transform" style="color: var(--muted);">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t space-y-2 leading-relaxed" style="border-color: var(--border);">
+            <p>จาก Hagen–Poiseuille จัดรูปเป็น $\Delta P = \underbrace{\left(\frac{128\mu}{\pi D^4}\right)}_{k} L Q = k L Q$ (เหมือนกฎของโอห์ม $V = IR$):</p>
+            <p>• <strong>ระบบเดิม:</strong> $\Delta P = k(40)Q_1$ โดย $Q_1 = 4000\text{ บาร์เรล/วัน}$</p>
+            <p>• <strong>ระบบใหม่:</strong> แบ่งเป็นช่วงท่อเดี่ยว $22\text{ km}$ (ไหล $Q_2$) ต่ออนุกรมกับช่วงท่อขนาน $18\text{ km}$ (แบ่งครึ่งไหลเส้นละ $Q_2/2$):</p>
+            $$\Delta P_{\text{ใหม่}} = k(22)Q_2 + k(18)\left(\frac{Q_2}{2}\right) = 31kQ_2$$
+            <p>• จับ $\Delta P_{\text{ใหม่}} = \Delta P_{\text{เดิม}}$ ตัด $k$ ทิ้ง $\implies Q_2 = \dfrac{40}{31}(4000) = \mathbf{5161\text{ บาร์เรล/วัน}}$</p>
+          </div>
+        </details>
+
+        <!-- Example 2 -->
+        <details class="panel rounded-xl p-4 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer font-semibold text-sm">
+            <span>ข้อ 2 (Welty 8.4): เครื่องวัดความหนืดท่อแนวตั้ง ($h_1 = 8\text{ cm}, L = 55\text{ cm}, D = 0.18\text{ cm}$) — หา $\nu$</span>
+            <span class="chev transition-transform" style="color: var(--muted);">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t space-y-2 leading-relaxed" style="border-color: var(--border);">
+            <p>• <strong>จุดระวังท่อแนวตั้ง:</strong> ความดันขับเคลื่อนรวมมาจากทั้งความสูงน้ำมันในถัง ($8\text{ cm}$) + น้ำหนักลำน้ำมันในท่อตั้งเอง ($55\text{ cm}$) $\implies H = 8 + 55 = 63\text{ cm} = 0.63\text{ m}$ (แต่ความยาวท่อที่เกิดแรงเสียดทานยังคงเป็น $L = 0.55\text{ m}$)</p>
+            <p>• แทน $\Delta P_{\text{eff}} = \rho g H$ และใช้ $\nu = \mu/\rho$ เพื่อตัด $\rho$ ทิ้ง:</p>
+            $$Q = \frac{\pi D^4 (\rho g H)}{128\mu L} = \frac{\pi D^4 g H}{128\nu L} \implies \nu = \frac{\pi D^4 g H}{128 L Q}$$
+            <p>• แทน $D = 1.8\times 10^{-3}\text{ m},\; Q = 2.73\times 10^{-7}\text{ m}^3/\text{s},\; g = 9.81\text{ m/s}^2 \implies \mathbf{\nu = 1.06 \times 10^{-5}\text{ m}^2/\text{s}}$</p>
+          </div>
+        </details>
+
+        <!-- Example 3 (Q4) -->
+        <details class="panel rounded-xl p-4 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer font-semibold text-sm">
+            <span>ข้อ 4 (Welty 8.9): โปรไฟล์ความเร็วระหว่างแผ่นเรียบขนานอยู่นิ่งทั้งคู่ระยะห่าง $2h$</span>
+            <span class="chev transition-transform" style="color: var(--muted);">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t space-y-2 leading-relaxed" style="border-color: var(--border);">
+            <p>• วางแกน $y = 0$ ไว้ตรงกลาง (แผ่นบน $y = +h$, แผ่นล่าง $y = -h$) จากสมดุลแรงได้ $\dfrac{d\tau_{yx}}{dy} = \dfrac{dP}{dx}$</p>
+            <p>• อินทิเกรตครั้งที่ 1: $\tau_{yx} = \left(\frac{dP}{dx}\right)y + C_1$ • จากสมมาตรตรงกลาง ($y=0 \implies \tau_{yx}=0$) ได้ $C_1 = 0$ *(หรือปล่อย $C_1$ ไว้แล้วแทน $v(+h)=0, v(-h)=0$ ก็จะได้ $C_1 = 0$ ออกมาเองเช่นกัน!)*</p>
+            <p>• แทน $\tau_{yx} = \mu\frac{dv_x}{dy}$ อินทิเกรตครั้งที่ 2 + แทน $v_x(h) = 0$:</p>
+            $$v_x(y) = -\left(\frac{dP}{dx}\right)\frac{h^2}{2\mu}\left[1 - \left(\frac{y}{h}\right)^2\right]$$
+            <button onclick="jumpToSim('plates', 50)" class="mt-1 px-3 py-1.5 rounded-lg font-medium cursor-pointer hover:opacity-90" style="background: var(--primary); color: var(--primary-fg);">
+              🧪 เปิดจำลองข้อ 4 ใน Simulator
+            </button>
+          </div>
+        </details>
+
+        <!-- Example 4 (Q5) -->
+        <details class="panel rounded-xl p-4 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer font-semibold text-sm">
+            <span>ข้อ 5 (Welty 8.10): แผ่นบนเคลื่อนที่ $v_0$ แผ่นล่างนิ่ง — หา $\frac{dP}{dx}$ ที่ทำให้ $\tau_{\text{แผ่นล่าง}} = 0$</span>
+            <span class="chev transition-transform" style="color: var(--muted);">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t space-y-2 leading-relaxed" style="border-color: var(--border);">
+            <p>• เริ่มจากสมการเดิม $\dfrac{d\tau_{yx}}{dy} = \dfrac{dP}{dx} \implies \tau_{yx} = \left(\frac{dP}{dx}\right)y + C_1$ (วาง $y = 0$ ที่แผ่นล่าง, $y = h$ ที่แผ่นบน)</p>
+            <p>• ใส่เงื่อนไขโจทย์ทันที: ที่ $y = 0,\; \tau_{yx} = 0 \implies C_1 = 0$</p>
+            <p>• แทน $\tau_{yx} = \mu\frac{dv_x}{dy}$ อินทิเกรตได้ $v_x = \frac{1}{2\mu}\left(\frac{dP}{dx}\right)y^2 + C_2$ • ใส่ $v_x(0) = 0 \implies C_2 = 0$</p>
+            <p>• ใส่เงื่อนไขแผ่นบน $v_x(h) = v_0$: $v_0 = \frac{1}{2\mu}\left(\frac{dP}{dx}\right)h^2 \implies \mathbf{\dfrac{dP}{dx} = +\dfrac{2\mu v_0}{h^2}}$ (ความดันปลายทางสูงกว่าต้นทาง เพื่อดันต้านแรงลากของแผ่นบนจนความชันที่แผ่นล่างแบนราบเป็นศูนย์)</p>
+            <button onclick="jumpToSim('couette', 0, true)" class="mt-1 px-3 py-1.5 rounded-lg font-medium cursor-pointer hover:opacity-90" style="background: var(--primary); color: var(--primary-fg);">
+              🧪 เปิดจำลองข้อ 5 ใน Simulator (ปรับ dP/dx ให้อัตโนมัติ!)
+            </button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t mt-10 py-6 text-center text-xs" style="border-color: var(--border); color: var(--muted);">
+    <div class="max-w-6xl mx-auto px-4 space-y-1">
+      <div class="font-medium" style="color: var(--fg);">Transport Phenomena Lab — บทที่ 7 &amp; 8 (Shear Stress &amp; Differential Fluid Element in Laminar Flow)</div>
+      <div>อ้างอิงเนื้อหาและแบบฝึกหัดจาก Welty, Wicks, Wilson &amp; Rorrer — <em>Fundamentals of Momentum, Heat, and Mass Transfer</em></div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // KaTeX Auto-Render Init
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const tryRender = () => {
+        if (window.renderMathInElement) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+            throwOnError: false,
+          });
+        } else {
+          setTimeout(tryRender, 80);
+        }
+      };
+      tryRender();
+    });
+
+    // =========================================================================
+    // Theme Toggle (Dark / Light — Projector friendly!)
+    // =========================================================================
+    const btnTheme = document.getElementById('btn-theme');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      btnTheme.textContent = theme === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+      try { localStorage.setItem('tp-lab-theme', theme); } catch (_) {}
+      syncLegendSwatches();
+      drawFrame();
+    }
+    btnTheme.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v) => cs.getPropertyValue(v).trim();
+      return {
+        fg: get('--fg'),
+        muted: get('--muted'),
+        border: get('--border'),
+        content: get('--card-soft'),
+        card: get('--card'),
+        primary: get('--primary'),
+        vColor: get('--v-color'),
+        tauColor: get('--tau-color'),
+        probeColor: get('--probe-color'),
+        normalColor: get('--normal-color'),
+        forceColor: get('--force-color'),
+        wallFill: get('--wall-fill'),
+        wallStroke: get('--wall-stroke'),
+        fluidTint: get('--fluid-tint'),
+        elemFill: get('--elem-fill'),
+        faceHighlight: get('--normal-color'),
+      };
+    }
+
+    // =========================================================================
+    // 5 Exact Physics Models
+    // =========================================================================
+    const MODES = {
+      pipe: {
+        title: '1. ท่อกลมแนวนอน — Hagen–Poiseuille (บทที่ 8.1)',
+        subtitle: 'ขับเคลื่อนด้วยความดันลด (-dP/dx) • ผนังท่ออยู่นิ่งรอบด้าน • โปรไฟล์พาราโบลา',
+        tauSym: 'τ_rx',
+        tauHtml: '&tau;<sub>rx</sub>',
+        gradLbl: 'ความชัน dvₓ/dr',
+        axisLabel: 'r / R  (-1 = ผนังล่าง, 0 = กลางท่อ, +1 = ผนังบน)',
+        firstSub: 'ตัวห้อยแรก r = ระนาบผิวข้างทรงกระบอกที่ "ตั้งฉากกับแกนรัศมี r" (เส้นเวกเตอร์สีม่วงพุ่งตั้งฉากออกไปทาง r)',
+        secondSub: 'ตัวห้อยสอง x = แรงเฉือนดัน/ต้านขนานไปตาม "แกนท่อ x" (ลูกศรสีเหลือง)',
+        eqDE: 'd(r·τ_rx)/dr = r·(dP/dx)',
+        eqBC: 'r=0: τ_rx = 0 (ไม่เป็น ∞)  |  r=R: v_x = 0 (No-slip)',
+        eqVel: 'v_x(r) = -(dP/dx)·(R²/4μ)·[1 - (r/R)²]  |  v_avg = ½ v_max',
+        params: [
+          { key: 'G', label: 'ความดันลด (-dP/dx)', min: 0.4, max: 3.0, step: 0.1, unit: '' },
+          { key: 'mu', label: 'ความหนืด (μ)', min: 0.5, max: 2.5, step: 0.1, unit: '' },
+        ],
+        presets: [
+          { label: 'กลางท่อ (r = 0 → τ = 0)', apply: (s) => { s.probe = 50; } },
+          { label: 'ครึ่งรัศมี (r = 0.5R)', apply: (s) => { s.probe = 75; } },
+          { label: 'ผนังท่อบน (r = R → v = 0)', apply: (s) => { s.probe = 100; } },
+        ],
+        evalAt(u, s) {
+          const r = (u - 0.5) * 2;
+          const G = s.G, mu = s.mu;
+          const v = (G / (4 * mu)) * (1 - r * r);
+          const dvdr = -(G / (2 * mu)) * r;
+          const tau = mu * dvdr;
+          return { coord: r, coordStr: `r = ${r.toFixed(2)} R`, v, grad: dvdr, tau, vmax: G / (4 * mu), tauMax: G / 2 };
+        },
+        insight(res) {
+          if (Math.abs(res.coord) < 0.06) {
+            return 'ที่จุดศูนย์กลางท่อ (r = 0): น้ำอยู่ไกลผนังที่สุดจึงไหลเร็วสุด (v_max) จุดยอดพาราโบลามีความชัน dvₓ/dr = 0 ทำให้ τ_rx = 0 และก้อนของไหลไม่บิดเอียงเลย!';
+          }
+          if (Math.abs(res.coord) > 0.92) {
+            return 'ที่ผนังท่อ (|r| = R): ติดกฎ No-slip ความเร็ว v = 0 แต่ความชันชันที่สุด ทำให้ความเค้นเฉือน |τ_rx| สูงสุดตรงผนัง!';
+          }
+          return 'ระหว่างกลางท่อกับผนัง: ชั้นในไหลเร็วกว่าชั้นนอก ก้อนของไหลจึงถูกดึงเอียงไปตามการไหล (สังเกตมุมเอียงในภาพซูม)';
+        }
+      },
+
+      cylinder: {
+        title: '2. ทรงกระบอกหมุน — Journal Bearing (บทที่ 7 ข้อ 4)',
+        subtitle: 'เพลาในรัศมี R₁ หมุนทวนเข็มด้วยความเร็วเชิงมุม ω • ปลอกนอกรัศมี R₂ อยู่นิ่ง',
+        tauSym: 'τ_rθ',
+        tauHtml: '&tau;<sub>r&theta;</sub>',
+        gradLbl: 'อัตราเฉือน r·d(v_θ/r)/dr',
+        axisLabel: 'ตำแหน่งรัศมี r (0% = ผิวเพลา R₁, 100% = ผิวปลอก R₂)',
+        firstSub: 'ตัวห้อยแรก r = ผิวโค้งทรงกระบอกที่ "ตั้งฉากกับแกนรัศมี r" (เวกเตอร์สีม่วงพุ่งออกจากจุดศูนย์กลาง)',
+        secondSub: 'ตัวห้อยสอง θ = แรงเฉือนกวาดไปตาม "แนวเส้นสัมผัสวงกลม θ" (ลูกศรสีเหลือง)',
+        eqDE: 'd(r²·τ_rθ)/dr = 0  (ทอร์กส่งผ่านเท่ากันทุกชั้น)',
+        eqBC: 'r = R₁: v_θ = ωR₁  |  r = R₂: v_θ = 0 (No-slip)',
+        eqVel: 'τ_rθ = μ·r·d(v_θ/r)/dr  |  ช่องแคบ: τ ≈ μ·(ωR₁ / Δr)',
+        params: [
+          { key: 'omega', label: 'ความเร็วรอบเพลา (ω)', min: 0.4, max: 3.0, step: 0.1, unit: '' },
+          { key: 'gap', label: 'ความหนาช่องว่าง (R₂/R₁)', min: 1.15, max: 2.0, step: 0.05, unit: '' },
+          { key: 'mu', label: 'ความหนืดน้ำมัน (μ)', min: 0.5, max: 2.5, step: 0.1, unit: '' },
+        ],
+        presets: [
+          { label: 'ช่องบางเหมือนข้อ 4 (≈ เส้นตรง)', apply: (s) => { s.gap = 1.15; s.probe = 20; } },
+          { label: 'ช่องหนา (เห็นความโค้งจริง)', apply: (s) => { s.gap = 1.95; s.probe = 20; } },
+          { label: 'แตะผิวเพลา (r = R₁)', apply: (s) => { s.probe = 0; } },
+        ],
+        evalAt(u, s) {
+          const R1 = 1.0, R2 = s.gap;
+          const r = R1 + u * (R2 - R1);
+          const w = s.omega, mu = s.mu;
+          const denom = R2 * R2 - R1 * R1;
+          const v = w * (R1 * R1 / denom) * (R2 * R2 / r - r);
+          const shearRate = -2 * w * (R1 * R1 * R2 * R2) / (denom * r * r);
+          const tau = mu * shearRate;
+          const tauWall = 2 * mu * w * (R2 * R2) / denom;
+          return { coord: u, r, R1, R2, coordStr: `r = ${r.toFixed(2)} R₁`, v, grad: shearRate, tau, vmax: w * R1, tauMax: tauWall };
+        },
+        insight(res, s) {
+          if (s.gap <= 1.25) {
+            return 'ช่องว่างบางมาก (R₂/R₁ ≈ 1.15): โปรไฟล์ v_θ แทบเป็นเส้นตรงเป๊ะ! นี่คือเหตุผลที่บทที่ 7 ข้อ 4 เราคลี่เป็นแผ่นเรียบแล้วใช้ τ ≈ μ(v/Δr) ได้เลย';
+          }
+          if (res.coord < 0.15) {
+            return 'ใกล้ผิวเพลาใน (r ≈ R₁): ความเค้นเฉือน |τ_rθ| มากที่สุดเพราะพื้นที่ผิวน้อยกว่าปลอกนอก (τ ∝ 1/r²)';
+          }
+          return 'ช่องว่างหนาขึ้น: จะเห็นว่าความเค้นเฉือนลดลงตามระยะห่าง (∝ 1/r²) ไม่เท่ากันตลอดช่องว่างแล้ว';
+        }
+      },
+
+      plates: {
+        title: '3. แผ่นเรียบขนานอยู่นิ่งทั้งคู่ (บทที่ 8 ข้อ 4)',
+        subtitle: 'ทั้งแผ่นบน (y = +h) และแผ่นล่าง (y = -h) อยู่นิ่ง • ไหลได้เพราะความดันซ้าย > ขวา (-dP/dx > 0)',
+        tauSym: 'τ_yx',
+        tauHtml: '&tau;<sub>yx</sub>',
+        gradLbl: 'ความชัน dvₓ/dy',
+        axisLabel: 'y / h  (-1 = แผ่นล่าง, 0 = กึ่งกลาง, +1 = แผ่นบน)',
+        firstSub: 'ตัวห้อยแรก y = ระนาบแนวนอน (หน้าบน/ล่างของก้อน) ที่ "ตั้งฉากกับแกนตั้ง y" (ไม่ได้ขนานแกน y! ดูลูกศรม่วงชี้ขึ้น 90°)',
+        secondSub: 'ตัวห้อยสอง x = แรงเฉือนดัน/ต้านขนานไปตาม "แกนนอน x" (ลูกศรสีเหลือง)',
+        eqDE: 'dτ_yx/dy = dP/dx  (ได้จากหารสมดุลแรงด้วย Δx·Δy)',
+        eqBC: 'y=0: τ_yx = 0 (สมมาตร)  |  y=±h: v_x = 0 (No-slip)',
+        eqVel: 'v_x(y) = -(dP/dx)·(h²/2μ)·[1 - (y/h)²]  |  v_avg = ⅔ v_max',
+        params: [
+          { key: 'G', label: 'ความดันลด (-dP/dx)', min: 0.3, max: 3.0, step: 0.1, unit: '' },
+          { key: 'mu', label: 'ความหนืด (μ)', min: 0.5, max: 2.5, step: 0.1, unit: '' },
+        ],
+        presets: [
+          { label: 'กึ่งกลาง (y = 0 → τ = 0!)', apply: (s) => { s.probe = 50; } },
+          { label: 'ครึ่งบน (y = +0.5h)', apply: (s) => { s.probe = 75; } },
+          { label: 'แผ่นบน (y = +h → v = 0)', apply: (s) => { s.probe = 100; } },
+          { label: 'แผ่นล่าง (y = -h → v = 0)', apply: (s) => { s.probe = 0; } },
+        ],
+        evalAt(u, s) {
+          const y = (u - 0.5) * 2;
+          const G = s.G, mu = s.mu;
+          const v = (G / (2 * mu)) * (1 - y * y);
+          const dvdy = -(G / mu) * y;
+          const tau = mu * dvdy;
+          return { coord: y, coordStr: `y = ${y >= 0 ? '+' : ''}${y.toFixed(2)} h`, v, grad: dvdy, tau, vmax: G / (2 * mu), tauMax: G };
+        },
+        insight(res) {
+          if (Math.abs(res.coord) < 0.06) {
+            return 'จุดสำคัญของข้อ 4: ที่กึ่งกลาง (y = 0) ความเร็วไม่ได้เป็น 0 แต่ "เร็วที่สุด (v_max)" เพราะห่างผนังเท่ากัน จุดยอดโค้งมีความชัน dvₓ/dy = 0 → τ_yx = 0 ก้อนของไหลเลยตั้งตรงไม่เอียง!';
+          }
+          if (res.coord > 0) {
+            return 'โซนบน (y > 0): ยิ่งขึ้นสูงยิ่งช้าลง (dvₓ/dy < 0) ผิวด้านบนถูกชั้นช้ากว่าดึงรั้งไปทางซ้าย ทำให้ก้อนเอียงไปทางซ้ายด้านบน';
+          }
+          return 'โซนล่าง (y < 0): ยิ่งขึ้นสูงยิ่งเร็วขึ้น (dvₓ/dy > 0) ผิวด้านบนถูกชั้นเร็วกว่าลากไปทางขวา ทำให้ก้อนเอียงไปทางขวาด้านบน';
+        }
+      },
+
+      couette: {
+        title: '4. แผ่นเรียบขนานแบบแผ่นบนขยับ — Couette–Poiseuille (บทที่ 8 ข้อ 5)',
+        subtitle: 'แผ่นล่าง (y = 0) อยู่นิ่ง • แผ่นบน (y = h) เลื่อนไปทางขวาด้วยความเร็ว v₀ + ปรับเกรเดียนต์ความดัน dP/dx ได้!',
+        tauSym: 'τ_yx',
+        tauHtml: '&tau;<sub>yx</sub>',
+        gradLbl: 'ความชัน dvₓ/dy',
+        axisLabel: 'y / h  (0 = แผ่นล่างนิ่ง, 1 = แผ่นบนวิ่งด้วย v₀)',
+        firstSub: 'ตัวห้อยแรก y = ระนาบแนวนอน (หน้าบน/ล่างของก้อน) ที่ "ตั้งฉากกับแกนตั้ง y" (เวกเตอร์สีม่วงชี้ขึ้น 90°)',
+        secondSub: 'ตัวห้อยสอง x = แรงเฉือนขนานไปตาม "แกนนอน x" (ลูกศรสีเหลือง)',
+        eqDE: 'dτ_yx/dy = dP/dx  (สมการแม่เดียวกับข้อ 4 เป๊ะ!)',
+        eqBC: 'y=0: v_x = 0  |  y=h: v_x = v₀  |  ข้อ 5: τ_yx(0) = 0',
+        eqVel: 'v_x(y) = v₀(y/h) + (dP/dx)/(2μ)·(y² - hy)  →  ข้อ 5: dP/dx = +2μv₀/h²',
+        params: [
+          { key: 'v0', label: 'ความเร็วแผ่นบน (v₀)', min: 0.5, max: 2.5, step: 0.1, unit: '' },
+          { key: 'Px', label: 'เกรเดียนต์ความดัน (dP/dx)', min: -4.0, max: 6.0, step: 0.1, unit: '' },
+          { key: 'mu', label: 'ความหนืด (μ)', min: 0.5, max: 2.5, step: 0.1, unit: '' },
+        ],
+        presets: [
+          { label: '★ โจทย์ข้อ 5 (τ แผ่นล่าง = 0)', apply: (s) => { s.Px = +(2 * s.mu * s.v0).toFixed(1); s.probe = 0; } },
+          { label: 'Pure Couette (dP/dx = 0 เส้นตรง)', apply: (s) => { s.Px = 0; s.probe = 50; } },
+          { label: 'ความดันดันช่วย (dP/dx < 0)', apply: (s) => { s.Px = -2.5; s.probe = 50; } },
+          { label: 'ดันต้านแรงจนไหลย้อนกลับ!', apply: (s) => { s.Px = Math.min(6.0, +(3.6 * s.mu * s.v0).toFixed(1)); s.probe = 18; } },
+        ],
+        evalAt(u, s) {
+          const y = u;
+          const v0 = s.v0, Px = s.Px, mu = s.mu;
+          const v = v0 * y + (Px / (2 * mu)) * (y * y - y);
+          const dvdy = v0 + (Px / (2 * mu)) * (2 * y - 1);
+          const tau = mu * dvdy;
+          const tau0 = mu * v0 - 0.5 * Px;
+          const tau1 = mu * v0 + 0.5 * Px;
+          const tauMax = Math.max(Math.abs(tau0), Math.abs(tau1), 0.5);
+          let vmax = Math.max(Math.abs(v0), 0.5);
+          for (let i = 0; i <= 20; i++) {
+            const yy = i / 20;
+            const vv = v0 * yy + (Px / (2 * mu)) * (yy * yy - yy);
+            if (Math.abs(vv) > vmax) vmax = Math.abs(vv);
+          }
+          return { coord: y, coordStr: `y = ${y.toFixed(2)} h`, v, grad: dvdy, tau, vmax, tauMax };
+        },
+        insight(res, s) {
+          const targetPx = 2 * s.mu * s.v0;
+          if (Math.abs(s.Px - targetPx) < 0.12 && res.coord < 0.08) {
+            return `ตรงคำตอบข้อ 5 เป๊ะ! เมื่อ dP/dx = +2μv₀/h² = +${targetPx.toFixed(2)} ความดันดันสวนทางซ้ายจะหักล้างแรงลากของแผ่นบนจนความชันที่แผ่นล่าง (y=0) แบนราบ = 0 ทำให้ τ_yx(0) = 0!`;
+          }
+          if (Math.abs(s.Px) < 0.08) {
+            return 'Pure Couette (dP/dx = 0): ไม่มีแรงดันช่วยหรือต้าน โปรไฟล์ความเร็วเป็นเส้นตรงเป๊ะ และความเค้นเฉือน τ_yx มีค่าคงที่เท่ากันทุกความสูง y!';
+          }
+          if (res.v < -0.02) {
+            return 'เกิดการไหลย้อนกลับ (Backflow)! เพราะความดันด้านขวาสูงเกิน +2μv₀/h² จนดันน้ำชั้นล่างให้วิ่งถอยหลังไปทางซ้าย สวนทางกับแผ่นบน!';
+          }
+          if (s.Px < 0) {
+            return 'ความดันดันช่วย (dP/dx < 0): ทั้งแผ่นบนและความดันช่วยกันดันน้ำไปทางขวา ทำให้โปรไฟล์โป่งไปทางขวา!';
+          }
+          return `ลองกดปุ่ม "★ โจทย์ข้อ 5" หรือเลื่อน dP/dx ไปที่ +${targetPx.toFixed(2)} แล้ววางจุดวัดที่ y = 0 ดูเส้นความเร็วที่แผ่นล่างจะแบนตั้งฉากพอดี!`;
+        }
+      },
+
+      inclined: {
+        title: '5. ฟิล์มของไหลไหลลงพื้นเอียง (บทที่ 8.2 Falling Film)',
+        subtitle: 'ผิวบนเปิดสู่อากาศ (Free surface, ΔP = 0) • ไหลลงด้วยแรงโน้มถ่วง ρg·sinθ ล้วนๆ!',
+        tauSym: 'τ_yx',
+        tauHtml: '&tau;<sub>yx</sub>',
+        gradLbl: 'ความชัน dvₓ/dy',
+        axisLabel: 'y / L  (0 = ผนังพื้นเอียง, 1 = ผิวอิสระด้านบน)',
+        firstSub: 'ตัวห้อยแรก y = ระนาบที่ "ตั้งฉากกับแกน y" (คือระนาบที่ขนานไปกับพื้นเอียง! ดูเวกเตอร์สีม่วงพุ่งตั้งฉากออกจากพื้นเอียง)',
+        secondSub: 'ตัวห้อยสอง x = แรงเฉือนชี้ไปตาม "แกน x" (แนวไหลลงพื้นเอียง, ลูกศรสีเหลือง)',
+        eqDE: 'dτ_yx/dy + ρg·sinθ = 0  (ไม่มี dP/dx เพราะผิวเปิด)',
+        eqBC: 'y=L (ผิวอิสระ): τ_yx = 0  |  y=0 (ผนัง): v_x = 0',
+        eqVel: 'v_x(y) = (ρgL²sinθ/μ)·[y/L - ½(y/L)²]  |  v_avg = ⅔ v_max',
+        params: [
+          { key: 'theta', label: 'มุมเอียงพื้น (θ)', min: 10, max: 80, step: 1, unit: '°' },
+          { key: 'mu', label: 'ความหนืด (μ)', min: 0.5, max: 2.5, step: 0.1, unit: '' },
+        ],
+        presets: [
+          { label: 'ผิวอิสระ (y = L → τ = 0, v_max!)', apply: (s) => { s.probe = 100; } },
+          { label: 'กลางฟิล์ม (y = 0.5L)', apply: (s) => { s.probe = 50; } },
+          { label: 'ผนังล่าง (y = 0 → v = 0, τ_max)', apply: (s) => { s.probe = 0; } },
+          { label: 'พื้นชันมาก (θ = 70°)', apply: (s) => { s.theta = 70; } },
+        ],
+        evalAt(u, s) {
+          const y = u;
+          const rhog = 2.4;
+          const sinT = Math.sin((s.theta * Math.PI) / 180);
+          const mu = s.mu;
+          const v = (rhog * sinT / mu) * (y - 0.5 * y * y);
+          const dvdy = (rhog * sinT / mu) * (1 - y);
+          const tau = mu * dvdy;
+          return { coord: y, coordStr: `y = ${y.toFixed(2)} L`, v, grad: dvdy, tau, vmax: (rhog * sinT) / (2 * mu), tauMax: rhog * sinT };
+        },
+        insight(res) {
+          if (res.coord > 0.94) {
+            return 'ที่ผิวอิสระด้านบน (y = L): สัมผัสอากาศซึ่งหนืดน้อยมาก จึงไม่มีแรงต้านเฉือน (τ_yx = 0) ทำให้ความเร็วสูงที่สุด (v_max) และก้อนของไหลไม่บิดเอียง!';
+          }
+          if (res.coord < 0.08) {
+            return 'ที่ผนังพื้นเอียง (y = 0): น้ำติดผนัง (No-slip: v = 0) และต้องรับน้ำหนักฟิล์มของไหลทั้งหมดที่อยู่เหนือขึ้นไป ทำให้ความเค้นเฉือน τ_yx สูงที่สุดที่นี่!';
+          }
+          return 'ยิ่งปรับมุม θ ชันขึ้น แรงโน้มถ่วง ρg·sinθ ยิ่งแรง → ทั้งความเร็วและแรงเฉือนที่ผนังเพิ่มขึ้นทันที (สังเกตทิศแกน x, y เอียงไปพร้อมพื้น!)';
+        }
+      }
+    };
+
+    // =========================================================================
+    // State & Particles
+    // =========================================================================
+    const state = {
+      mode: 'plates',
+      playing: true,
+      showParticles: true,
+      probe: 50,
+      G: 1.5,
+      mu: 1.0,
+      omega: 1.6,
+      gap: 1.45,
+      v0: 1.2,
+      Px: 2.4,
+      theta: 32,
+      time: 0,
+    };
+
+    const NUM_PARTICLES = 56;
+    const particles = Array.from({ length: NUM_PARTICLES }, (_, i) => ({
+      u: (i + 0.5) / NUM_PARTICLES,
+      s: Math.random(),
+    }));
+
+    const mainCanvas = document.getElementById('main-canvas');
+    const zoomCanvas = document.getElementById('zoom-canvas');
+    const mainWrap = document.getElementById('main-canvas-wrap');
+    const zoomWrap = document.getElementById('zoom-canvas-wrap');
+    const mCtx = mainCanvas.getContext('2d');
+    const zCtx = zoomCanvas.getContext('2d');
+
+    const sliderProbe = document.getElementById('slider-probe');
+    const sliderP1 = document.getElementById('slider-param1');
+    const sliderP2 = document.getElementById('slider-param2');
+    const sliderP3 = document.getElementById('slider-param3');
+
+    let draggingProbe = false;
+    let mainGeometry = null;
+
+    // Helper for buttons inside notes/examples to jump directly into the simulator
+    window.jumpToSim = function(mode, probeVal, applyQ5 = false) {
+      state.mode = mode;
+      state.probe = probeVal;
+      if (applyQ5 && mode === 'couette') {
+        state.Px = +(2 * state.mu * state.v0).toFixed(1);
+      }
+      syncModeUI();
+      document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    function syncLegendSwatches() {
+      const c = getThemeColors();
+      document.getElementById('legend-v').style.background = c.vColor;
+      document.getElementById('legend-tau').style.background = c.tauColor;
+      document.getElementById('legend-probe').style.background = c.probeColor;
+    }
+
+    function formatParam(val, unit, signed = false) {
+      const num = Number(val);
+      const s = Number.isInteger(num) && unit === '°' ? num.toString() : num.toFixed(2).replace(/\.00$/, '.0');
+      return `${signed && num > 0 ? '+' : ''}${s}${unit}`;
+    }
+
+    function syncSliderValues() {
+      const cfg = MODES[state.mode];
+      [sliderP1, sliderP2, sliderP3].forEach((sl, idx) => {
+        const p = cfg.params[idx];
+        if (!p) return;
+        sl.value = state[p.key];
+        document.getElementById(`val-param${idx + 1}`).textContent = formatParam(state[p.key], p.unit, p.key === 'Px');
+      });
+    }
+
+    function updateReadouts() {
+      const cfg = MODES[state.mode];
+      const u = state.probe / 100;
+      const res = cfg.evalAt(u, state);
+      document.getElementById('val-probe').textContent = res.coordStr;
+      document.getElementById('read-v').textContent = `${res.v >= 0 ? '' : '-'}${Math.abs(res.v).toFixed(2)}`;
+      document.getElementById('read-grad').textContent = `${res.grad >= 0 ? '+' : ''}${res.grad.toFixed(2)}`;
+      document.getElementById('read-tau').textContent = `${res.tau >= 0 ? '+' : ''}${res.tau.toFixed(2)}`;
+      document.getElementById('decode-insight').textContent = cfg.insight(res, state);
+
+      const badge = document.getElementById('zero-badge');
+      if (Math.abs(res.tau) < Math.max(0.06, res.tauMax * 0.04)) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function syncModeUI() {
+      const cfg = MODES[state.mode];
+      document.getElementById('mode-title').textContent = cfg.title;
+      document.getElementById('mode-subtitle').textContent = cfg.subtitle;
+      document.getElementById('probe-axis-label').textContent = cfg.axisLabel;
+      document.getElementById('tau-symbol-hdr').innerHTML = cfg.tauHtml;
+      document.getElementById('decode-sym').innerHTML = cfg.tauHtml;
+      document.getElementById('decode-first').textContent = cfg.firstSub;
+      document.getElementById('decode-second').textContent = cfg.secondSub;
+      document.getElementById('read-grad-lbl').textContent = cfg.gradLbl;
+      document.getElementById('read-tau-lbl').innerHTML = `ความเค้นเฉือน ${cfg.tauHtml}`;
+      document.getElementById('eq-de').textContent = cfg.eqDE;
+      document.getElementById('eq-bc').textContent = cfg.eqBC;
+      document.getElementById('eq-vel').textContent = cfg.eqVel;
+
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        if (active) {
+          btn.style.background = 'var(--primary)';
+          btn.style.color = 'var(--primary-fg)';
+          btn.style.borderColor = 'var(--primary)';
+        } else {
+          btn.style.background = 'var(--card)';
+          btn.style.color = 'var(--muted)';
+          btn.style.borderColor = 'var(--border)';
+        }
+      });
+
+      const wraps = [
+        { wrap: document.getElementById('param1-wrap'), lbl: document.getElementById('label-param1'), sl: sliderP1, val: document.getElementById('val-param1') },
+        { wrap: document.getElementById('param2-wrap'), lbl: document.getElementById('label-param2'), sl: sliderP2, val: document.getElementById('val-param2') },
+        { wrap: document.getElementById('param3-wrap'), lbl: document.getElementById('label-param3'), sl: sliderP3, val: document.getElementById('val-param3') },
+      ];
+      wraps.forEach((w, idx) => {
+        const p = cfg.params[idx];
+        if (!p) {
+          w.wrap.classList.add('hidden');
+          return;
+        }
+        w.wrap.classList.remove('hidden');
+        w.lbl.textContent = p.label;
+        w.sl.min = p.min;
+        w.sl.max = p.max;
+        w.sl.step = p.step;
+        w.sl.value = state[p.key];
+        w.sl.dataset.key = p.key;
+        w.sl.dataset.unit = p.unit;
+        w.val.textContent = formatParam(state[p.key], p.unit, p.key === 'Px');
+      });
+
+      const presetsRow = document.getElementById('presets-row');
+      presetsRow.innerHTML = '';
+      if (cfg.presets && cfg.presets.length) {
+        const lbl = document.createElement('span');
+        lbl.style.color = 'var(--muted)';
+        lbl.className = 'mr-1';
+        lbl.textContent = 'ลองกดดู:';
+        presetsRow.appendChild(lbl);
+        cfg.presets.forEach(pr => {
+          const b = document.createElement('button');
+          b.className = 'px-2.5 py-1 rounded-md border transition hover:opacity-90 cursor-pointer';
+          b.style.background = 'var(--secondary)';
+          b.style.color = 'var(--secondary-fg)';
+          b.style.borderColor = 'var(--border)';
+          b.textContent = pr.label;
+          b.addEventListener('click', () => {
+            pr.apply(state);
+            sliderProbe.value = state.probe;
+            syncSliderValues();
+            updateReadouts();
+          });
+          presetsRow.appendChild(b);
+        });
+      }
+
+      syncLegendSwatches();
+      sliderProbe.value = state.probe;
+      updateReadouts();
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        if (state.mode === 'pipe' || state.mode === 'plates') state.probe = 50;
+        else if (state.mode === 'couette') state.probe = 0;
+        else if (state.mode === 'inclined') state.probe = 100;
+        else state.probe = 25;
+        syncModeUI();
+      });
+    });
+
+    sliderProbe.addEventListener('input', () => {
+      state.probe = Number(sliderProbe.value);
+      updateReadouts();
+    });
+
+    [sliderP1, sliderP2, sliderP3].forEach((sl, idx) => {
+      sl.addEventListener('input', () => {
+        const key = sl.dataset.key;
+        if (!key) return;
+        state[key] = Number(sl.value);
+        document.getElementById(`val-param${idx + 1}`).textContent = formatParam(state[key], sl.dataset.unit || '', key === 'Px');
+        updateReadouts();
+      });
+    });
+
+    document.getElementById('btn-play').addEventListener('click', (e) => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? '⏸ หยุดชั่วคราว' : '▶ เล่นต่อ';
+    });
+
+    document.getElementById('btn-particles').addEventListener('click', (e) => {
+      state.showParticles = !state.showParticles;
+      e.target.textContent = state.showParticles ? 'เม็ดสี: เปิด' : 'เม็ดสี: ปิด';
+    });
+
+    function handleCanvasPointer(clientX, clientY) {
+      if (!mainGeometry) return;
+      const rect = mainCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      let u = 0.5;
+      if (state.mode === 'cylinder') {
+        const dist = Math.hypot(x - mainGeometry.cx, y - mainGeometry.cy);
+        u = (dist - mainGeometry.r1px) / (mainGeometry.r2px - mainGeometry.r1px);
+      } else if (state.mode === 'inclined') {
+        const dx = x - mainGeometry.ox;
+        const dy = y - mainGeometry.oy;
+        u = (dx * mainGeometry.nx + dy * mainGeometry.ny) / mainGeometry.thickPx;
+      } else {
+        u = (mainGeometry.yBot - y) / (mainGeometry.yBot - mainGeometry.yTop);
+      }
+      u = Math.max(0, Math.min(1, u));
+      state.probe = Math.round(u * 100);
+      sliderProbe.value = state.probe;
+      updateReadouts();
+    }
+
+    mainCanvas.addEventListener('pointerdown', (e) => {
+      draggingProbe = true;
+      mainCanvas.setPointerCapture(e.pointerId);
+      handleCanvasPointer(e.clientX, e.clientY);
+    });
+    mainCanvas.addEventListener('pointermove', (e) => {
+      if (!draggingProbe) return;
+      handleCanvasPointer(e.clientX, e.clientY);
+    });
+    mainCanvas.addEventListener('pointerup', () => { draggingProbe = false; });
+    mainCanvas.addEventListener('pointercancel', () => { draggingProbe = false; });
+
+    function resizeCanvas(canvas, wrap) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const ro = new ResizeObserver(() => {
+      resizeCanvas(mainCanvas, mainWrap);
+      resizeCanvas(zoomCanvas, zoomWrap);
+      drawFrame();
+    });
+    ro.observe(mainWrap);
+    ro.observe(zoomWrap);
+
+    // =========================================================================
+    // Drawing Helpers & Renderers
+    // =========================================================================
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2, headLen = 8) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ang = Math.atan2(dy, dx);
+      const hl = Math.min(headLen, len * 0.45);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHatchedWall(ctx, x, y, w, h, c) {
+      ctx.save();
+      ctx.fillStyle = c.wallFill;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = c.wallStroke;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1;
+      for (let d = -h; d < w + h; d += 10) {
+        ctx.moveTo(x + d, y + h);
+        ctx.lineTo(x + d + h, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHorizontalChannel(ctx, W, H, c) {
+      const cfg = MODES[state.mode];
+      const padL = 48, padR = 24, padT = 40, padB = 36;
+      const wallH = 14;
+      const yTop = padT + wallH;
+      const yBot = H - padB - wallH;
+      const chH = yBot - yTop;
+
+      const xFlowL = padL;
+      const xFlowR = padL + (W - padL - padR) * 0.63;
+      const xTauMid = xFlowR + (W - padR - xFlowR) * 0.55;
+      const tauHalfW = (W - padR - xFlowR) * 0.38;
+
+      mainGeometry = { yTop, yBot };
+
+      ctx.fillStyle = c.fluidTint;
+      ctx.fillRect(xFlowL, yTop, xFlowR - xFlowL, chH);
+
+      drawHatchedWall(ctx, xFlowL, yTop - wallH, xFlowR - xFlowL, wallH, c);
+      drawHatchedWall(ctx, xFlowL, yBot, xFlowR - xFlowL, wallH, c);
+
+      if (state.mode === 'couette') {
+        const shift = (state.time * state.v0 * 40) % 28;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(xFlowL, yTop - wallH, xFlowR - xFlowL, wallH);
+        ctx.clip();
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2;
+        for (let tx = xFlowL - 28 + shift; tx < xFlowR + 28; tx += 28) {
+          ctx.beginPath();
+          ctx.moveTo(tx, yTop - wallH / 2);
+          ctx.lineTo(tx + 12, yTop - wallH / 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+        const axStart = xFlowL + (xFlowR - xFlowL) * 0.32;
+        drawArrow(ctx, axStart, yTop - wallH - 12, axStart + 42, yTop - wallH - 12, c.primary, 2.2, 8);
+        ctx.fillStyle = c.primary;
+        ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.fillText(`แผ่นบนเลื่อน v₀ = ${state.v0.toFixed(1)}`, axStart + 48, yTop - wallH - 8);
+      } else {
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px "IBM Plex Sans Thai", sans-serif';
+        ctx.fillText(state.mode === 'pipe' ? 'ผนังท่อบน (r = +R, v = 0)' : 'แผ่นบนอยู่นิ่ง (y = +h, v = 0)', xFlowL + 8, yTop - wallH - 6);
+      }
+
+      ctx.fillStyle = c.muted;
+      ctx.font = '12px "IBM Plex Sans Thai", sans-serif';
+      const botLbl = state.mode === 'pipe'
+        ? 'ผนังท่อล่าง (r = -R, v = 0)'
+        : state.mode === 'plates'
+          ? 'แผ่นล่างอยู่นิ่ง (y = -h, v = 0)'
+          : 'แผ่นล่างอยู่นิ่ง (y = 0, v = 0)';
+      ctx.fillText(botLbl, xFlowL + 8, yBot + wallH + 16);
+
+      if (state.mode === 'pipe' || state.mode === 'plates') {
+        const yMid = (yTop + yBot) / 2;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(xFlowL, yMid);
+        ctx.lineTo(W - padR, yMid);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.fillText(state.mode === 'pipe' ? 'r=0' : 'y=0', xFlowL - 32, yMid + 4);
+      } else {
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.fillText('y=h', xFlowL - 32, yTop + 4);
+        ctx.fillText('y=0', xFlowL - 32, yBot + 4);
+      }
+
+      const axX = 16, axY = yTop + 26;
+      drawArrow(ctx, axX, axY, axX + 20, axY, c.fg, 1.5, 5);
+      drawArrow(ctx, axX, axY, axX, axY - 20, c.fg, 1.5, 5);
+      ctx.fillStyle = c.fg;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillText('x', axX + 22, axY + 4);
+      ctx.fillText(state.mode === 'pipe' ? 'r' : 'y', axX - 4, axY - 23);
+
+      if (state.mode === 'pipe' || state.mode === 'plates' || Math.abs(state.Px) > 0.08) {
+        const pushRight = state.mode !== 'couette' ? true : state.Px < 0;
+        ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.fillStyle = c.forceColor;
+        if (pushRight) {
+          ctx.fillText('P สูง', xFlowL + 6, yTop + 18);
+          ctx.fillText('P ต่ำ', xFlowR - 34, yTop + 18);
+        } else {
+          ctx.fillText('P ต่ำ', xFlowL + 6, yTop + 18);
+          ctx.fillText('P สูง (ต้าน!)', xFlowR - 76, yTop + 18);
+        }
+      }
+
+      const refEval = cfg.evalAt(0.5, state);
+      const vScale = Math.min((xFlowR - xFlowL) * 0.42, 125) / Math.max(refEval.vmax, 0.8);
+      if (state.showParticles) {
+        ctx.fillStyle = c.vColor;
+        ctx.globalAlpha = 0.55;
+        for (const p of particles) {
+          const py = yBot - p.u * chH;
+          const px = xFlowL + 8 + p.s * (xFlowR - xFlowL - 16);
+          ctx.beginPath();
+          ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      const xV0 = xFlowL + (xFlowR - xFlowL) * (state.mode === 'couette' && state.Px > 2 * state.mu * state.v0 ? 0.42 : 0.25);
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(xV0, yTop);
+      ctx.lineTo(xV0, yBot);
+      ctx.stroke();
+
+      const N = 40;
+      ctx.strokeStyle = c.vColor;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const r = cfg.evalAt(u, state);
+        const py = yBot - u * chH;
+        const px = xV0 + r.v * vScale;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let i = 1; i < 10; i++) {
+        const u = i / 10;
+        const r = cfg.evalAt(u, state);
+        const py = yBot - u * chH;
+        const px = xV0 + r.v * vScale;
+        if (Math.abs(px - xV0) > 4) drawArrow(ctx, xV0, py, px, py, c.vColor, 1.4, 6);
+      }
+
+      // Shear Stress Profile
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`กราฟ ${cfg.tauSym}`, xTauMid, yTop - wallH - 6);
+      ctx.textAlign = 'left';
+
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(xTauMid, yTop);
+      ctx.lineTo(xTauMid, yBot);
+      ctx.stroke();
+      ctx.fillStyle = c.muted;
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText('0', xTauMid - 3, yBot + wallH + 15);
+
+      const tauScale = tauHalfW / Math.max(refEval.tauMax, 0.5);
+      ctx.fillStyle = c.tauColor;
+      ctx.globalAlpha = 0.14;
+      ctx.beginPath();
+      ctx.moveTo(xTauMid, yBot);
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const r = cfg.evalAt(u, state);
+        ctx.lineTo(xTauMid + r.tau * tauScale, yBot - u * chH);
+      }
+      ctx.lineTo(xTauMid, yTop);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = c.tauColor;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const r = cfg.evalAt(u, state);
+        const px = xTauMid + r.tau * tauScale;
+        const py = yBot - u * chH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Probe Line
+      const uP = state.probe / 100;
+      const resP = cfg.evalAt(uP, state);
+      const yP = yBot - uP * chH;
+
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = c.probeColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(xFlowL, yP);
+      ctx.lineTo(W - padR, yP);
+      ctx.stroke();
+      ctx.restore();
+
+      const vxP = xV0 + resP.v * vScale;
+      const txP = xTauMid + resP.tau * tauScale;
+      [vxP, txP].forEach(px => {
+        ctx.beginPath();
+        ctx.arc(px, yP, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = c.probeColor;
+        ctx.fill();
+        ctx.strokeStyle = c.content;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      const ex = xFlowL + 36, ew = 18, eh = 14;
+      const skew = Math.max(-9, Math.min(9, resP.grad * 3.5));
+      ctx.save();
+      ctx.fillStyle = c.elemFill;
+      ctx.strokeStyle = c.probeColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(ex - ew / 2 + skew / 2, yP - eh / 2);
+      ctx.lineTo(ex + ew / 2 + skew / 2, yP - eh / 2);
+      ctx.lineTo(ex + ew / 2 - skew / 2, yP + eh / 2);
+      ctx.lineTo(ex - ew / 2 - skew / 2, yP + eh / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCylinderMode(ctx, W, H, c) {
+      const cfg = MODES.cylinder;
+      const cx = W * 0.30, cy = H * 0.52;
+      const r2px = Math.min(W * 0.25, H * 0.40);
+      const r1px = r2px / state.gap;
+      mainGeometry = { cx, cy, r1px, r2px };
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r2px + 12, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r2px, 0, Math.PI * 2, true);
+      ctx.fillStyle = c.wallFill;
+      ctx.fill();
+      ctx.strokeStyle = c.wallStroke;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r2px, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r2px + 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r2px, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r1px, 0, Math.PI * 2, true);
+      ctx.fillStyle = c.fluidTint;
+      ctx.fill();
+      ctx.restore();
+
+      if (state.showParticles) {
+        ctx.fillStyle = c.vColor;
+        ctx.globalAlpha = 0.65;
+        for (const p of particles) {
+          const rad = r1px + p.u * (r2px - r1px);
+          const ang = -p.s * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx + rad * Math.cos(ang), cy + rad * Math.sin(ang), 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r1px, 0, Math.PI * 2);
+      ctx.fillStyle = c.wallFill;
+      ctx.fill();
+      ctx.strokeStyle = c.primary;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      const rot = -state.time * state.omega * 1.4;
+      ctx.strokeStyle = c.primary;
+      ctx.lineWidth = 1.5;
+      for (let k = 0; k < 4; k++) {
+        const a = rot + (k * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + r1px * 0.85 * Math.cos(a), cy + r1px * 0.85 * Math.sin(a));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = c.fg;
+      ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('เพลาหมุน (ω)', cx, cy + 4);
+      ctx.fillStyle = c.muted;
+      ctx.font = '12px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText('ปลอกนอกนิ่ง (v_θ = 0)', cx, cy - r2px - 18);
+      ctx.textAlign = 'left';
+
+      const uP = state.probe / 100;
+      const rPpx = r1px + uP * (r2px - r1px);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = c.probeColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rPpx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const px = cx + rPpx, py = cy;
+      drawArrow(ctx, px, py, px + 24, py, c.normalColor, 2, 7);
+      drawArrow(ctx, px, py, px, py - 24, c.tauColor, 2, 7);
+      ctx.fillStyle = c.normalColor;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillText('+r', px + 26, py + 4);
+      ctx.fillStyle = c.tauColor;
+      ctx.fillText('+θ', px - 6, py - 28);
+
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = c.probeColor;
+      ctx.fill();
+
+      const gx = W * 0.60, gw = W * 0.35, gyTop = 36, gh = (H - 90) / 2;
+      const drawMiniPlot = (y0, title, color, getVal, maxVal) => {
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.fillText(title, gx, y0 - 8);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, y0); ctx.lineTo(gx, y0 + gh); ctx.lineTo(gx + gw, y0 + gh);
+        ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const uu = i / 36;
+          const res = cfg.evalAt(uu, state);
+          const xPlot = gx + uu * gw;
+          const yPlot = y0 + gh - (Math.abs(getVal(res)) / Math.max(maxVal, 0.01)) * (gh - 10);
+          if (i === 0) ctx.moveTo(xPlot, yPlot);
+          else ctx.lineTo(xPlot, yPlot);
+        }
+        ctx.stroke();
+
+        if (title.includes('v_θ')) {
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(gx, y0 + 10); ctx.lineTo(gx + gw, y0 + gh);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const resP = cfg.evalAt(uP, state);
+        const xM = gx + uP * gw;
+        const yM = y0 + gh - (Math.abs(getVal(resP)) / Math.max(maxVal, 0.01)) * (gh - 10);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = c.probeColor;
+        ctx.beginPath(); ctx.moveTo(xM, y0); ctx.lineTo(xM, y0 + gh); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(xM, yM, 4.5, 0, Math.PI * 2); ctx.fillStyle = c.probeColor; ctx.fill();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.fillText('R₁', gx - 4, y0 + gh + 14);
+        ctx.fillText('R₂', gx + gw - 10, y0 + gh + 14);
+      };
+
+      const ref = cfg.evalAt(0, state);
+      drawMiniPlot(gyTop, 'ความเร็ว v_θ(r)  (เส้นประ = เชิงเส้น)', c.vColor, r => r.v, ref.vmax);
+      drawMiniPlot(gyTop + gh + 40, 'ขนาดความเค้นเฉือน |τ_rθ(r)| ∝ 1/r²', c.tauColor, r => r.tau, ref.tauMax);
+    }
+
+    function drawInclinedMode(ctx, W, H, c) {
+      const cfg = MODES.inclined;
+      const rad = (state.theta * Math.PI) / 180;
+      const cosT = Math.cos(rad), sinT = Math.sin(rad);
+      const cx = W * 0.34, cy = H * 0.56;
+      const plateLen = Math.min(W * 0.54, H * 0.85, 290);
+      const thickPx = 70;
+      const tx = cosT, ty = sinT;
+      const nx = sinT, ny = -cosT;
+      const ox = cx, oy = cy;
+      mainGeometry = { ox, oy, nx, ny, thickPx };
+
+      const toXY = (sNorm, u) => ({
+        x: ox + sNorm * plateLen * tx + u * thickPx * nx,
+        y: oy + sNorm * plateLen * ty + u * thickPx * ny,
+      });
+
+      const p00 = toXY(-0.5, 0), p10 = toXY(0.5, 0), p11 = toXY(0.5, 1), p01 = toXY(-0.5, 1);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y); ctx.lineTo(p11.x, p11.y); ctx.lineTo(p01.x, p01.y);
+      ctx.closePath();
+      ctx.fillStyle = c.fluidTint;
+      ctx.fill();
+      ctx.restore();
+
+      const wThick = 14;
+      const w0 = toXY(-0.5, 0), w1 = toXY(0.5, 0);
+      const w2 = { x: w1.x - wThick * nx, y: w1.y - wThick * ny };
+      const w3 = { x: w0.x - wThick * nx, y: w0.y - wThick * ny };
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(w0.x, w0.y); ctx.lineTo(w1.x, w1.y); ctx.lineTo(w2.x, w2.y); ctx.lineTo(w3.x, w3.y);
+      ctx.closePath();
+      ctx.fillStyle = c.wallFill; ctx.fill();
+      ctx.strokeStyle = c.wallStroke; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = c.primary;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(p01.x, p01.y); ctx.lineTo(p11.x, p11.y); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = c.muted;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(w0.x, w0.y); ctx.lineTo(w0.x + 65, w0.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(w0.x, w0.y, 38, 0, rad); ctx.stroke();
+      ctx.fillStyle = c.fg;
+      ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText(`θ=${state.theta}°`, w0.x + 42, w0.y + 15);
+      ctx.restore();
+
+      drawArrow(ctx, 26, 36, 26, 74, c.forceColor, 2.2, 7);
+      ctx.fillStyle = c.forceColor;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillText('g', 32, 62);
+
+      const axO = toXY(-0.42, 0.05);
+      drawArrow(ctx, axO.x, axO.y, axO.x + 30 * tx, axO.y + 30 * ty, c.fg, 1.8, 6);
+      drawArrow(ctx, axO.x, axO.y, axO.x + 30 * nx, axO.y + 30 * ny, c.fg, 1.8, 6);
+      ctx.fillStyle = c.fg;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillText('x', axO.x + 34 * tx, axO.y + 34 * ty + 4);
+      ctx.fillText('y', axO.x + 34 * nx - 4, axO.y + 34 * ny - 2);
+
+      if (state.showParticles) {
+        ctx.fillStyle = c.vColor;
+        ctx.globalAlpha = 0.6;
+        for (const p of particles) {
+          const pos = toXY(p.s - 0.5, p.u);
+          ctx.beginPath(); ctx.arc(pos.x, pos.y, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      const ref = cfg.evalAt(1, state);
+      const vScale = 54 / Math.max(ref.vmax, 0.4);
+      ctx.strokeStyle = c.vColor;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30;
+        const r = cfg.evalAt(u, state);
+        const base = toXY(-0.08, u);
+        const tip = { x: base.x + r.v * vScale * tx, y: base.y + r.v * vScale * ty };
+        if (i === 0) ctx.moveTo(tip.x, tip.y);
+        else ctx.lineTo(tip.x, tip.y);
+      }
+      ctx.stroke();
+
+      for (let i = 2; i <= 10; i += 2) {
+        const u = i / 10;
+        const r = cfg.evalAt(u, state);
+        const base = toXY(-0.08, u);
+        const tip = { x: base.x + r.v * vScale * tx, y: base.y + r.v * vScale * ty };
+        drawArrow(ctx, base.x, base.y, tip.x, tip.y, c.vColor, 1.4, 6);
+      }
+
+      const uP = state.probe / 100;
+      const prA = toXY(-0.5, uP), prB = toXY(0.5, uP);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = c.probeColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(prA.x, prA.y); ctx.lineTo(prB.x, prB.y); ctx.stroke();
+      ctx.restore();
+
+      const prMid = toXY(-0.08, uP);
+      const resP = cfg.evalAt(uP, state);
+      const prTip = { x: prMid.x + resP.v * vScale * tx, y: prMid.y + resP.v * vScale * ty };
+      ctx.beginPath(); ctx.arc(prTip.x, prTip.y, 5, 0, Math.PI * 2); ctx.fillStyle = c.probeColor; ctx.fill();
+
+      const gx = W * 0.68, gw = W * 0.27, gyTop = 40, gyBot = H - 36, gh = gyBot - gyTop;
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText('กราฟ vₓ และ τ_yx เทียบ y', gx - 6, gyTop - 12);
+      ctx.strokeStyle = c.border; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(gx, gyTop); ctx.lineTo(gx, gyBot); ctx.lineTo(gx + gw, gyBot); ctx.stroke();
+
+      ctx.strokeStyle = c.vColor; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30, r = cfg.evalAt(u, state);
+        const px = gx + (r.v / Math.max(ref.vmax, 0.01)) * (gw - 8);
+        const py = gyBot - u * gh;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = c.tauColor; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30, r = cfg.evalAt(u, state);
+        const px = gx + (r.tau / Math.max(ref.tauMax, 0.01)) * (gw - 8);
+        const py = gyBot - u * gh;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const yPg = gyBot - uP * gh;
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = c.probeColor;
+      ctx.beginPath(); ctx.moveTo(gx, yPg); ctx.lineTo(gx + gw, yPg); ctx.stroke(); ctx.restore();
+
+      ctx.fillStyle = c.muted; ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText('y=L', gx - 26, gyTop + 5);
+      ctx.fillText('y=0', gx - 26, gyBot + 4);
+    }
+
+    function drawZoomElement(ctx, W, H, c) {
+      const cfg = MODES[state.mode];
+      const res = cfg.evalAt(state.probe / 100, state);
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.5, cy = H * 0.55;
+      const boxW = Math.min(W * 0.44, 150), boxH = 74;
+      const normTau = res.tauMax > 0.001 ? res.tau / res.tauMax : 0;
+      const skew = Math.max(-28, Math.min(28, normTau * 24));
+
+      const tl = { x: cx - boxW / 2 + skew / 2, y: cy - boxH / 2 };
+      const tr = { x: cx + boxW / 2 + skew / 2, y: cy - boxH / 2 };
+      const br = { x: cx + boxW / 2 - skew / 2, y: cy + boxH / 2 };
+      const bl = { x: cx - boxW / 2 - skew / 2, y: cy + boxH / 2 };
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
+      ctx.closePath();
+      ctx.fillStyle = c.elemFill; ctx.fill();
+      ctx.strokeStyle = c.probeColor; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = c.faceHighlight;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.stroke();
+      ctx.restore();
+
+      const topMidX = (tl.x + tr.x) / 2, topMidY = tl.y;
+      const firstAxis = (state.mode === 'pipe' || state.mode === 'cylinder') ? 'r' : 'y';
+      const secondAxis = state.mode === 'cylinder' ? 'θ' : 'x';
+
+      drawArrow(ctx, topMidX, topMidY, topMidX, topMidY - 42, c.faceHighlight, 2.6, 8);
+      ctx.strokeStyle = c.faceHighlight;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(topMidX, topMidY - 10, 10, 10);
+
+      ctx.fillStyle = c.faceHighlight;
+      ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`ตั้งฉากแกน ${firstAxis} (ตัวห้อยแรก: ${firstAxis})`, topMidX, topMidY - 49);
+      ctx.textAlign = 'left';
+
+      const tauAbs = Math.abs(normTau);
+      if (tauAbs > 0.04) {
+        const dir = normTau >= 0 ? 1 : -1;
+        const arrLen = 28 + tauAbs * 36;
+        drawArrow(ctx, topMidX - (dir * arrLen) / 2, topMidY - 13, topMidX + (dir * arrLen) / 2, topMidY - 13, c.tauColor, 3, 9);
+        const botMidX = (bl.x + br.x) / 2, botMidY = bl.y;
+        drawArrow(ctx, botMidX + (dir * arrLen) / 2, botMidY + 10, botMidX - (dir * arrLen) / 2, botMidY + 10, c.tauColor, 3, 9);
+
+        ctx.fillStyle = c.tauColor;
+        ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`แรงเฉือน ${cfg.tauSym} ทิศแกน ${secondAxis} (ตัวห้อยสอง: ${secondAxis})`, botMidX, botMidY + 30);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.fillStyle = c.probeColor;
+        ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ความชัน = 0 → ไม่มีแรงเฉือน (${cfg.tauSym} = 0) ก้อนตั้งตรง!`, cx, bl.y + 28);
+        ctx.textAlign = 'left';
+      }
+
+      if (state.mode === 'pipe' || state.mode === 'plates' || (state.mode === 'couette' && Math.abs(state.Px) > 0.08)) {
+        const pushRight = state.mode !== 'couette' ? true : state.Px < 0;
+        const leftMidY = cy, leftX = (tl.x + bl.x) / 2, rightX = (tr.x + br.x) / 2;
+        if (pushRight) {
+          drawArrow(ctx, leftX - 42, leftMidY, leftX - 6, leftMidY, c.forceColor, 2.4, 7);
+          drawArrow(ctx, rightX + 26, leftMidY, rightX + 6, leftMidY, c.forceColor, 1.5, 6);
+          ctx.fillStyle = c.forceColor; ctx.font = '12px "JetBrains Mono", monospace';
+          ctx.fillText('P(สูง)', leftX - 54, leftMidY - 8);
+          ctx.fillText('P(ต่ำ)', rightX + 8, leftMidY - 8);
+        } else {
+          drawArrow(ctx, leftX - 26, leftMidY, leftX - 6, leftMidY, c.forceColor, 1.5, 6);
+          drawArrow(ctx, rightX + 42, leftMidY, rightX + 6, leftMidY, c.forceColor, 2.4, 7);
+          ctx.fillStyle = c.forceColor; ctx.font = '12px "JetBrains Mono", monospace';
+          ctx.fillText('P(ต่ำ)', leftX - 48, leftMidY - 8);
+          ctx.fillText('P(สูง)', rightX + 8, leftMidY - 8);
+        }
+      } else if (state.mode === 'inclined') {
+        drawArrow(ctx, cx - 12, cy, cx + 28, cy, c.forceColor, 2.4, 7);
+        ctx.fillStyle = c.forceColor; ctx.font = '600 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ρg·sinθ (แรงโน้มถ่วง)', cx, cy + 18);
+        ctx.textAlign = 'left';
+      }
+
+      if (state.mode !== 'inclined') {
+        ctx.fillStyle = c.fg; ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        const dimTxt = state.mode === 'pipe' ? 'Δx · Δr' : state.mode === 'cylinder' ? 'rΔθ · Δr' : 'Δx · Δy';
+        ctx.fillText(dimTxt, cx, cy + 4);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    let lastTs = 0;
+    function drawFrame() {
+      const c = getThemeColors();
+      const W = mainWrap.clientWidth, H = mainWrap.clientHeight;
+      if (W <= 0 || H <= 0) return;
+      mCtx.clearRect(0, 0, W, H);
+      if (state.mode === 'cylinder') drawCylinderMode(mCtx, W, H, c);
+      else if (state.mode === 'inclined') drawInclinedMode(mCtx, W, H, c);
+      else drawHorizontalChannel(mCtx, W, H, c);
+      drawZoomElement(zCtx, zoomWrap.clientWidth, zoomWrap.clientHeight, c);
+    }
+
+    function tick(ts) {
+      const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+      lastTs = ts;
+      if (state.playing) {
+        state.time += dt;
+        const cfg = MODES[state.mode];
+        for (const p of particles) {
+          const r = cfg.evalAt(p.u, state);
+          const speedFactor = state.mode === 'cylinder' ? 0.16 / r.r : 0.22;
+          p.s += r.v * speedFactor * dt;
+          if (p.s > 1) p.s -= 1;
+          if (p.s < 0) p.s += 1;
+        }
+      }
+      drawFrame();
+      requestAnimationFrame(tick);
+    }
+
+    // Load saved theme preference
+    try {
+      const saved = localStorage.getItem('tp-lab-theme');
+      if (saved === 'light' || saved === 'dark') applyTheme(saved);
+    } catch (_) {}
+
+    syncModeUI();
+    resizeCanvas(mainCanvas, mainWrap);
+    resizeCanvas(zoomCanvas, zoomWrap);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
